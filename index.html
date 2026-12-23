@@ -3,6 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#09090b">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="OSP Sokołowice">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="logo-osp.png">
+    <link rel="icon" type="image/png" href="logo-osp.png">
     <title>OSP Sokołowice - Aplikacja Jednostki</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -171,14 +179,16 @@
         </header>
 
         <!-- TREŚĆ GŁÓWNA -->
-        <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-4 pb-28">
+        <main class="flex-1 w-full max-w-5xl mx-auto px-4 pb-28">
 
             <!-- ZAKŁADKA: WOZY -->
             <section id="tab-vehicles" class="tab-content space-y-4">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <h3 class="text-lg font-bold text-white">Wozy i sprzęt</h3>
-                        <p class="text-xs text-zinc-400">Wybierz pojazd, aby sprawdzić rozmieszczenie sprzętu w skrytkach</p>
+                <div class="sticky top-[65px] z-20 bg-zinc-950/95 backdrop-blur-md pt-4 pb-3 border-b border-zinc-800/60 -mx-4 px-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Wozy i sprzęt</h3>
+                            <p class="text-xs text-zinc-400">Wybierz pojazd, aby sprawdzić rozmieszczenie sprzętu w skrytkach</p>
+                        </div>
                     </div>
                 </div>
 
@@ -215,30 +225,32 @@
 
             <!-- ZAKŁADKA: WYDARZENIA -->
             <section id="tab-events" class="tab-content hidden space-y-4">
-                <div class="flex items-center justify-between gap-2">
-                    <div>
-                        <h3 class="text-lg font-bold text-white">Wydarzenia</h3>
-                        <p class="text-xs text-zinc-400">Zabezpieczenia, zbiórki i uroczystości</p>
+                <div class="sticky top-[65px] z-20 bg-zinc-950/95 backdrop-blur-md pt-4 pb-3 border-b border-zinc-800/60 -mx-4 px-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Wydarzenia</h3>
+                            <p class="text-xs text-zinc-400">Zabezpieczenia, zbiórki i uroczystości</p>
+                        </div>
+                        <button id="add-event-btn" onclick="openAddEventModal()" class="hidden shrink-0 text-xs font-semibold bg-red-600 hover:bg-red-500 text-white px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-lg shadow-red-900/30">
+                            <i class="fa-solid fa-plus"></i> Nowe
+                        </button>
                     </div>
-                    <button id="add-event-btn" onclick="openAddEventModal()" class="hidden shrink-0 text-xs font-semibold bg-red-600 hover:bg-red-500 text-white px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-lg shadow-red-900/30">
-                        <i class="fa-solid fa-plus"></i> Nowe
-                    </button>
                 </div>
 
                 <div id="events-list" class="space-y-3"></div>
             </section>
 
             <!-- ZAKŁADKA: CZAT -->
-            <section id="tab-chat" class="tab-content hidden flex flex-col h-[calc(100vh-11.5rem)]">
-                <!-- Kanały -->
-                <div class="flex items-center gap-2 mb-3 overflow-x-auto no-scrollbar">
-                    <button onclick="switchChatChannel('general')" data-channel="general" class="chat-channel-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-red-600 text-white">
+            <section id="tab-chat" class="tab-content hidden flex flex-col h-[calc(100vh-9.5rem)]">
+                <!-- Kanały (nieruchome u góry) -->
+                <div class="sticky top-[65px] z-20 bg-zinc-950/95 backdrop-blur-md pt-4 pb-3 border-b border-zinc-800/60 -mx-4 px-4 mb-3 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
+                    <button onclick="switchChatChannel('general')" data-channel="general" class="chat-channel-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-red-600 text-white shrink-0">
                         # Ogólny
                     </button>
-                    <button onclick="switchChatChannel('important')" data-channel="important" class="chat-channel-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800">
+                    <button onclick="switchChatChannel('important')" data-channel="important" class="chat-channel-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 shrink-0">
                         <i class="fa-solid fa-bullhorn mr-1"></i> Ważne
                     </button>
-                    <button onclick="switchChatChannel('mdp')" data-channel="mdp" class="chat-channel-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800">
+                    <button onclick="switchChatChannel('mdp')" data-channel="mdp" class="chat-channel-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 shrink-0">
                         # MDP
                     </button>
                 </div>
@@ -261,14 +273,16 @@
 
             <!-- ZAKŁADKA: KADRA -->
             <section id="tab-members" class="tab-content hidden space-y-4">
-                <div class="flex items-center justify-between gap-2">
-                    <div>
-                        <h3 class="text-lg font-bold text-white">Kadra jednostki</h3>
-                        <p class="text-xs text-zinc-400">Skład Zarządu, Druhowie i MDP</p>
+                <div class="sticky top-[65px] z-20 bg-zinc-950/95 backdrop-blur-md pt-4 pb-3 border-b border-zinc-800/60 -mx-4 px-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Kadra jednostki</h3>
+                            <p class="text-xs text-zinc-400">Skład Zarządu, Druhowie i MDP</p>
+                        </div>
+                        <button id="add-member-btn" onclick="openAddMemberModal()" class="hidden shrink-0 text-xs font-semibold bg-red-600 hover:bg-red-500 text-white px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+                            <i class="fa-solid fa-user-plus"></i> Dodaj osobę
+                        </button>
                     </div>
-                    <button id="add-member-btn" onclick="openAddMemberModal()" class="hidden shrink-0 text-xs font-semibold bg-red-600 hover:bg-red-500 text-white px-3.5 py-2 rounded-xl flex items-center gap-1.5">
-                        <i class="fa-solid fa-user-plus"></i> Dodaj osobę
-                    </button>
                 </div>
 
                 <div id="members-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
