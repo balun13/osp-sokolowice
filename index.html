@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="pl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>OSP Sokołowice - Aplikacja Jednostki</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Font: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #09090b;
+            color: #f4f4f5;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .safe-bottom {
+            padding-bottom: max(1rem, env(safe-area-inset-bottom));
+        }
+        /* Ukrywanie paska przewijania w poziomych listach */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* TRYB DUŻYCH PRZYCISKÓW I CZCIONKI (dla starszych druhów) */
+        html.large-mode {
+            font-size: 18.5px;
+        }
+        html.large-mode button {
+            min-height: 48px;
+        }
+        html.large-mode .nav-btn i {
+            font-size: 1.35rem;
+        }
+        html.large-mode .nav-btn span {
+            font-size: 0.78rem;
+        }
+        html.large-mode #chat-input {
+            padding-top: 0.9rem;
+            padding-bottom: 0.9rem;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen w-full bg-zinc-950 text-zinc-100">
+
+    <!-- Główny kontener na 100% szerokości ekranu -->
+    <div id="app-shell" class="w-full min-h-screen bg-zinc-950 flex flex-col relative">
+
+        <!-- EKRAN LOGOWANIA -->
+        <div id="login-screen" class="fixed inset-0 z-50 bg-zinc-950 flex flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto">
+            <div class="w-full max-w-md bg-zinc-900/90 border border-zinc-800 rounded-3xl p-6 shadow-2xl">
+                <div class="flex flex-col items-center text-center mb-6">
+                    <!-- Logo OSP Sokołowice (bez tła) -->
+                    <div class="w-24 h-24 mb-3 flex items-center justify-center">
+                        <img src="logo-osp.png" alt="Logo OSP Sokołowice"
+                             class="w-full h-full object-contain drop-shadow-lg"
+                             onerror="this.style.display='none'; document.getElementById('login-logo-fallback').classList.remove('hidden');">
+                        <div id="login-logo-fallback" class="hidden w-20 h-20 rounded-2xl bg-gradient-to-br from-red-600 to-red-800 flex items-center justify-center shadow-lg shadow-red-900/40">
+                            <i class="fa-solid fa-fire-extinguisher text-white text-3xl"></i>
+                        </div>
+                    </div>
+                    <h1 class="text-2xl font-extrabold tracking-tight text-white">OSP Sokołowice</h1>
+                    <p class="text-xs text-zinc-400 mt-1">Wewnętrzny system jednostki</p>
+                </div>
+
+                <!-- Wybór konta (tylko przy pierwszym logowaniu lub po kliknięciu Zmień konto) -->
+                <div id="account-picker-section" class="mb-4">
+                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-2">
+                        Wybierz konto (tylko przy pierwszym logowaniu)
+                    </label>
+                    <div id="login-user-list" class="space-y-2 max-h-52 overflow-y-auto pr-1">
+                        <!-- Generowane dynamicznie przez JS -->
+                    </div>
+                </div>
+
+                <!-- Widok powitalny dla zapamiętanego użytkownika -->
+                <div id="remembered-user-section" class="hidden mb-4">
+                    <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] text-zinc-400">Witaj ponownie,</p>
+                            <p id="remembered-user-name" class="text-base font-bold text-white"></p>
+                            <p id="remembered-user-role" class="text-xs font-medium mt-0.5"></p>
+                        </div>
+                        <button type="button" onclick="switchLoginAccount()" class="text-xs text-red-400 hover:text-red-300 font-medium px-3 py-1.5 rounded-xl bg-red-500/10">
+                            Zmień konto
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pole hasła z ikoną oka -->
+                <div class="mb-3">
+                    <label for="login-password" class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
+                        Hasło (Demo)
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500">
+                            <i class="fa-solid fa-lock text-sm"></i>
+                        </span>
+                        <input id="login-password" type="password" placeholder="Wpisz hasło..."
+                               class="w-full bg-zinc-950 border border-zinc-800 focus:border-red-500 focus:outline-none rounded-xl pl-10 pr-11 py-3 text-sm text-white placeholder-zinc-500 transition">
+                        <button type="button" onclick="togglePasswordVisibility()" aria-label="Pokaż lub ukryj hasło"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white p-1 transition">
+                            <i id="toggle-password-icon" class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Zapamiętaj hasło -->
+                <label class="flex items-center gap-2.5 mb-5 cursor-pointer select-none">
+                    <input id="remember-me" type="checkbox" checked class="w-4 h-4 rounded accent-red-600 bg-zinc-950 border-zinc-700">
+                    <span class="text-xs text-zinc-300">Zapamiętaj hasło</span>
+                </label>
+
+                <button type="button" onclick="login()"
+                        class="w-full bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 active:scale-[0.98] text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-red-900/40 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Zaloguj się</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- GÓRNY NAGŁÓWEK -->
+        <header class="sticky top-0 z-30 bg-zinc-950/90 backdrop-blur-lg border-b border-zinc-800/80 px-4 py-3">
+            <div class="w-full max-w-5xl mx-auto flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 flex items-center justify-center shrink-0">
+                        <img src="logo-osp.png" alt="OSP" class="w-full h-full object-contain"
+                             onerror="this.style.display='none'; document.getElementById('header-logo-fallback').classList.remove('hidden');">
+                        <div id="header-logo-fallback" class="hidden w-9 h-9 rounded-xl bg-red-600 flex items-center justify-center">
+                            <i class="fa-solid fa-fire text-white text-base"></i>
+                        </div>
+                    </div>
+                    <div class="min-w-0">
+                        <h2 class="text-sm font-extrabold text-white leading-tight truncate">OSP Sokołowice</h2>
+                        <div id="header-user-info" class="flex items-center gap-1.5 text-xs truncate">
+                            <span id="header-user-name" class="text-zinc-300 font-medium truncate"></span>
+                            <span class="text-zinc-600">•</span>
+                            <span id="header-user-role" class="font-semibold"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="notif-btn" onclick="enableNotifications()" title="Włącz powiadomienia"
+                            class="text-xs font-medium text-zinc-300 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
+                        <i id="notif-icon" class="fa-regular fa-bell text-amber-400"></i>
+                        <span id="notif-label" class="hidden sm:inline">Powiadomienia</span>
+                    </button>
+                    <button onclick="logout()" class="text-xs font-medium text-zinc-300 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-arrow-right-from-bracket text-red-400"></i>
+                        <span class="hidden sm:inline">Wyloguj</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- TREŚĆ GŁÓWNA -->
+        <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-4 pb-28">
+
+            <!-- ZAKŁADKA: WOZY -->
+            <section id="tab-vehicles" class="tab-content space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-white">Wozy i sprzęt</h3>
+                        <p class="text-xs text-zinc-400">Wybierz pojazd, aby sprawdzić rozmieszczenie sprzętu w skrytkach</p>
+                    </div>
+                </div>
+
+                <!-- Lista pojazdów -->
+                <div id="vehicles-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+                <!-- Szczegóły wybranego wozu (skrytki) -->
+                <div id="vehicle-details" class="hidden bg-zinc-900 border border-zinc-800 rounded-3xl p-4 sm:p-5 space-y-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <span id="detail-vehicle-type" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-red-500/15 text-red-400"></span>
+                            <h4 id="detail-vehicle-name" class="text-lg font-extrabold text-white mt-1"></h4>
+                        </div>
+                        <button onclick="closeVehicleDetails()" class="text-xs text-zinc-400 hover:text-white bg-zinc-800 px-3 py-1.5 rounded-xl">
+                            Zamknij
+                        </button>
+                    </div>
+
+                    <!-- Wybór skrytki -->
+                    <div id="compartment-tabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+                    <!-- Lista sprzętu w wybranej skrytce -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <h5 id="active-compartment-title" class="text-sm font-bold text-zinc-200"></h5>
+                            <button id="add-equipment-btn" onclick="openAddEquipmentModal()" class="hidden text-xs font-semibold bg-red-600 hover:bg-red-500 text-white px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+                                <i class="fa-solid fa-plus"></i> Dodaj sprzęt
+                            </button>
+                        </div>
+                        <div id="equipment-list" class="space-y-2"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ZAKŁADKA: WYDARZENIA -->
+            <section id="tab-events" class="tab-content hidden space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-lg font-bold text-white">Wydarzenia</h3>
+                        <p class="text-xs text-zinc-400">Zabezpieczenia, zbiórki i uroczystości</p>
+                    </div>
+                    <button id="add-event-btn" onclick="openAddEventModal()" class="hidden shrink-0 text-xs font-semibold bg-red-600 hover:bg-red-500 text-white px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-lg shadow-red-900/30">
+                        <i class="fa-solid fa-plus"></i> Nowe
+                    </button>
+                </div>
+
+                <div id="events-list" class="space-y-3"></div>
+            </section>
+
+            <!-- ZAKŁADKA: CZAT -->
+            <section id="tab-chat" class="tab-content hidden flex flex-col h-[calc(100vh-11.5rem)]">
+                <!-- Kanały -->
+                <div class="flex items-center gap-2 mb-3 overflow-x-auto no-scrollbar">
+                    <button onclick="switchChatChannel('general')" data-channel="general" class="chat-channel-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-red-600 text-white">
+                        # Ogólny
+                    </button>
+                    <button onclick="switchChatChannel('important')" data-channel="important" class="chat-channel-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800">
+                        <i class="fa-solid fa-bullhorn mr-1"></i> Ważne
+                    </button>
+                    <button onclick="switchChatChannel('mdp')" data-channel="mdp" class="chat-channel-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800">
+                        # MDP
+                    </button>
+                </div>
+
+                <!-- Wiadomości -->
+                <div id="chat-messages" class="flex-1 overflow-y-auto space-y-3 pr-1 pb-2"></div>
+
+                <!-- Pole wysyłania -->
+                <form onsubmit="sendMessage(event)" class="mt-2 pt-2 border-t border-zinc-800/80 flex items-center gap-2">
+                    <input id="chat-input" type="text" placeholder="Napisz wiadomość..."
+                           class="flex-1 bg-zinc-900 border border-zinc-800 focus:border-red-500 focus:outline-none rounded-2xl px-4 py-3 text-sm text-white placeholder-zinc-500">
+                    <button id="chat-send-btn" type="submit" class="w-11 h-11 rounded-2xl bg-red-600 hover:bg-red-500 text-white flex items-center justify-center shrink-0 transition">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+                <p id="chat-readonly-note" class="hidden text-[11px] text-amber-400 mt-1.5 text-center">
+                    Tylko Zarząd i Administrator mogą pisać na kanale „Ważne”.
+                </p>
+            </section>
+
+            <!-- ZAKŁADKA: KADRA -->
+            <section id="tab-members" class="tab-content hidden space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-lg font-bold text-white">Kadra jednostki</h3>
+                        <p class="text-xs text-zinc-400">Skład Zarządu, Druhowie i MDP</p>
+                    </div>
+                    <button id="add-member-btn" onclick="openAddMemberModal()" class="hidden shrink-0 text-xs font-semibold bg-red-600 hover:bg-red-500 text-white px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+                        <i class="fa-solid fa-user-plus"></i> Dodaj osobę
+                    </button>
+                </div>
+
+                <div id="members-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </section>
+
+        </main>
+
+        <!-- DOLNA NAWIGACJA -->
+        <nav class="fixed bottom-0 left-0 right-0 w-full z-30 bg-zinc-950/95 backdrop-blur-lg border-t border-zinc-800/80 px-2 pt-2 pb-3 safe-bottom">
+            <div class="grid grid-cols-4 gap-1 max-w-3xl mx-auto">
+                <button onclick="switchTab('vehicles')" data-tab="vehicles" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl text-red-500 bg-red-500/10 transition">
+                    <i class="fa-solid fa-truck-medical text-lg"></i>
+                    <span class="text-[11px] font-semibold">Wozy</span>
+                </button>
+                <button onclick="switchTab('events')" data-tab="events" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl text-zinc-400 hover:text-zinc-200 transition">
+                    <i class="fa-solid fa-calendar-check text-lg"></i>
+                    <span class="text-[11px] font-medium">Wydarzenia</span>
+                </button>
+                <button onclick="switchTab('chat')" data-tab="chat" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl text-zinc-400 hover:text-zinc-200 transition">
+                    <i class="fa-solid fa-comments text-lg"></i>
+                    <span class="text-[11px] font-medium">Czat</span>
+                </button>
+                <button onclick="switchTab('members')" data-tab="members" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl text-zinc-400 hover:text-zinc-200 transition">
+                    <i class="fa-solid fa-users text-lg"></i>
+                    <span class="text-[11px] font-medium">Kadra</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- MODAL: DODAJ SPRZĘT -->
+        <div id="modal-equipment" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-3xl p-5 space-y-4">
+                <h4 class="text-base font-bold text-white">Dodaj sprzęt do skrytki</h4>
+                <input id="eq-name" type="text" placeholder="Nazwa sprzętu (np. Wąż W75)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                <input id="eq-qty" type="number" min="1" value="1" placeholder="Ilość" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                <input id="eq-desc" type="text" placeholder="Krótki opis / zastosowanie" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                <div class="flex gap-2 pt-1">
+                    <button onclick="closeModal('modal-equipment')" class="flex-1 bg-zinc-800 text-zinc-300 font-semibold py-2.5 rounded-xl text-sm">Anuluj</button>
+                    <button onclick="saveEquipment()" class="flex-1 bg-red-600 text-white font-semibold py-2.5 rounded-xl text-sm">Zapisz</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL: DODAJ WYDARZENIE -->
+        <div id="modal-event" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-3xl p-5 space-y-3">
+                <h4 class="text-base font-bold text-white">Nowe wydarzenie</h4>
+                <input id="ev-title" type="text" placeholder="Nazwa (np. Zabezpieczenie dożynek)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                <input id="ev-date" type="date" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                <input id="ev-time" type="time" value="16:00" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                <input id="ev-location" type="text" placeholder="Miejsce zbiórki" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                <textarea id="ev-desc" rows="2" placeholder="Opis / umundurowanie" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white"></textarea>
+                <div class="flex gap-2 pt-1">
+                    <button onclick="closeModal('modal-event')" class="flex-1 bg-zinc-800 text-zinc-300 font-semibold py-2.5 rounded-xl text-sm">Anuluj</button>
+                    <button onclick="saveEvent()" class="flex-1 bg-red-600 text-white font-semibold py-2.5 rounded-xl text-sm">Dodaj</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL: DODAJ CZŁONKA -->
+        <div id="modal-member" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-3xl p-5 space-y-3">
+                <h4 class="text-base font-bold text-white">Dodaj osobę do jednostki</h4>
+                <input id="mem-name" type="text" placeholder="Imię i nazwisko" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                <select id="mem-role-label" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                    <option value="Druh">Druh</option>
+                    <option value="Druhna">Druhna</option>
+                    <option value="Prezes">Prezes</option>
+                    <option value="Naczelnik">Naczelnik</option>
+                    <option value="Skarbnik">Skarbnik</option>
+                    <option value="Sekretarz">Sekretarz</option>
+                    <option value="Gospodarz">Gospodarz</option>
+                    <option value="Opiekun MDP">Opiekun MDP</option>
+                    <option value="Członek MDP">Członek MDP</option>
+                </select>
+                <select id="mem-access" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                    <option value="druh">Uprawnienia: Druh / Druhna</option>
+                    <option value="zarzad">Uprawnienia: Zarząd</option>
+                    <option value="mdp">Uprawnienia: MDP</option>
+                </select>
+                <label class="flex items-center gap-2.5 pt-1 cursor-pointer select-none">
+                    <input id="mem-large-mode" type="checkbox" class="w-4 h-4 rounded accent-red-600 bg-zinc-950 border-zinc-700">
+                    <span class="text-xs text-zinc-300">Duży tryb (większe przyciski i tekst)</span>
+                </label>
+                <div class="flex gap-2 pt-1">
+                    <button onclick="closeModal('modal-member')" class="flex-1 bg-zinc-800 text-zinc-300 font-semibold py-2.5 rounded-xl text-sm">Anuluj</button>
+                    <button onclick="saveMember()" class="flex-1 bg-red-600 text-white font-semibold py-2.5 rounded-xl text-sm">Zapisz</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- POWIADOMIENIE (TOAST) -->
+        <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] bg-zinc-800 border border-zinc-700 text-white text-xs font-semibold px-4 py-2.5 rounded-2xl shadow-2xl transition-all"></div>
+    </div>
+
+    <script>
+        // ============================================================
+        // BEZPIECZNA OBSŁUGA localStorage (działa także w iframe)
+        // ============================================================
+        function safeStorageGet(key) {
+            try { return localStorage.getItem(key); } catch (e) { return null; }
+        }
+        function safeStorageSet(key, val) {
+            try { localStorage.setItem(key, val); } catch (e) {}
+        }
+        function safeStorageRemove(key) {
+            try { localStorage.removeItem(key); } catch (e) {}
+        }
+
+        // ============================================================
+        // DANE POCZĄTKOWE (MOCK)
+        // ============================================================
+        let members = [
+            { id: 'u1', name: 'Karol Bałoniak', roleLabel: 'Druh', access: 'admin', isDev: true, largeMode: false },
+            { id: 'u2', name: 'Marek Kowalski', roleLabel: 'Prezes', access: 'zarzad', largeMode: false },
+            { id: 'u3', name: 'Tomasz Nowak', roleLabel: 'Naczelnik', access: 'zarzad', largeMode: false },
+            { id: 'u4', name: 'Anna Wiśniewska', roleLabel: 'Skarbnik', access: 'zarzad', largeMode: false },
+            { id: 'u5', name: 'Piotr Zieliński', roleLabel: 'Sekretarz', access: 'zarzad', largeMode: false },
+            { id: 'u6', name: 'Grzegorz Mazur', roleLabel: 'Gospodarz', access: 'zarzad', largeMode: true },
+            { id: 'u7', name: 'Kacper Duda', roleLabel: 'Członek MDP', access: 'mdp', largeMode: false }
+        ];
+
+        let vehicles = [
+            {
+                id: 'scania',
+                name: 'Scania P370 XT',
+                type: 'GCBA 5/3600 • 4x4',
+                icon: 'fa-truck-field',
+                color: 'from-red-600 to-red-800',
+                compartments: [
+                    {
+                        id: 'l1', name: 'Lewa 1 (L1)',
+                        items: [
+                            { name: 'Piła spalinowa Stihl', qty: 1, desc: 'Do cięcia drewna i konstrukcji' },
+                            { name: 'Rozpieracz hydrauliczny', qty: 1, desc: 'Ratownictwo techniczne' },
+                            { name: 'Skrzynka narzędziowa', qty: 1, desc: 'Podstawowe klucze i wkrętaki' }
+                        ]
+                    },
+                    {
+                        id: 'l2', name: 'Lewa 2 (L2)',
+                        items: [
+                            { name: 'Wąż tłoczny W75', qty: 6, desc: 'Odcinki 20m w koszach' },
+                            { name: 'Rozdzielacz kulowy 75/52-75-52', qty: 1, desc: 'Budowa linii głównych' }
+                        ]
+                    },
+                    {
+                        id: 'p1', name: 'Prawa 1 (P1)',
+                        items: [
+                            { name: 'Aparat ochrony dróg oddechowych', qty: 4, desc: 'Z zapasowymi butlami' },
+                            { name: 'Kamera termowizyjna', qty: 1, desc: 'Poszukiwanie zarzewi ognia' }
+                        ]
+                    },
+                    {
+                        id: 'tyl', name: 'Tył (Autopompa)',
+                        items: [
+                            { name: 'Linia szybkiego natarcia', qty: 1, desc: 'Zwijadło elektryczne 60m' },
+                            { name: 'Prądownica wodno-pianowa', qty: 2, desc: 'Z regulacją wydajności' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'iveco',
+                name: 'Iveco Daily',
+                type: 'SLRtBM',
+                icon: 'fa-van-shuttle',
+                color: 'from-amber-600 to-red-700',
+                compartments: [
+                    {
+                        id: 'iv1', name: 'Skrytka główna',
+                        items: [
+                            { name: 'Torba PSP R1', qty: 1, desc: 'Kwalifikowana pierwsza pomoc' },
+                            { name: 'Defibrylator AED', qty: 1, desc: 'Ratownictwo medyczne' },
+                            { name: 'Deska ortopedyczna', qty: 1, desc: 'Z kompletem pasów i klocków' }
+                        ]
+                    },
+                    {
+                        id: 'iv2', name: 'Tył pojazdu',
+                        items: [
+                            { name: 'Agregat prądotwórczy', qty: 1, desc: 'Zasilanie najaśnic' },
+                            { name: 'Pachołki drogowe', qty: 10, desc: 'Zabezpieczenie miejsca zdarzenia' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'star',
+                name: 'Star P244',
+                type: 'GBA 2,5/16',
+                icon: 'fa-truck',
+                color: 'from-red-700 to-zinc-800',
+                compartments: [
+                    {
+                        id: 'st1', name: 'Lewa strona',
+                        items: [
+                            { name: 'Motopompa pływająca Niagara', qty: 1, desc: 'Wypompowywanie wody' },
+                            { name: 'Węże W52', qty: 8, desc: 'Odcinki gaśnicze' }
+                        ]
+                    },
+                    {
+                        id: 'st2', name: 'Dach',
+                        items: [
+                            { name: 'Drabina nasadkowa', qty: 4, desc: 'Przęsła drewniane' },
+                            { name: 'Tłumice', qty: 4, desc: 'Pożary traw i ściółki' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'quad',
+                name: 'CFMoto 520L',
+                type: 'Quad ratowniczy',
+                icon: 'fa-motorcycle',
+                color: 'from-zinc-700 to-zinc-900',
+                compartments: [
+                    {
+                        id: 'q1', name: 'Kufer tylny',
+                        items: [
+                            { name: 'Apteczka pierwszej pomocy', qty: 1, desc: 'Zestaw patrolowy' },
+                            { name: 'Latarka szperacz', qty: 1, desc: 'Poszukiwania w terenie' },
+                            { name: 'Taśma ostrzegawcza', qty: 2, desc: 'Rolki 100m' }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        let events = [
+            {
+                id: 'e1',
+                title: 'Zabezpieczenie Drogi Krzyżowej',
+                date: '2026-04-03',
+                time: '17:30',
+                location: 'Remiza OSP Sokołowice',
+                desc: 'Umundurowanie koszarowe + kamizelki odblaskowe. Zabieramy Iveco i Quada.',
+                responses: { u1: 'yes', u2: 'yes', u3: 'yes', u7: 'maybe' }
+            },
+            {
+                id: 'e2',
+                title: 'Zbiórka gospodarcza i sprawdzenie sprzętu',
+                date: '2026-04-11',
+                time: '16:00',
+                location: 'Garaż OSP',
+                desc: 'Przegląd Scanii P370 XT oraz uzupełnienie wyposażenia w skrytkach.',
+                responses: { u1: 'yes', u6: 'yes', u4: 'no' }
+            }
+        ];
+
+        let messages = [
+            { id: 'm1', channel: 'important', userId: 'u2', text: 'Przypominam o sobotniej zbiórce o 16:00. Obecność mile widziana!', time: '10:15' },
+            { id: 'm2', channel: 'general', userId: 'u3', text: 'Ktoś chętny w piątek na szybkie przetarcie Scanii po deszczu?', time: '12:40' },
+            { id: 'm3', channel: 'general', userId: 'u1', text: 'Ja mogę podjechać koło 18:00.', time: '12:45' },
+            { id: 'm4', channel: 'mdp', userId: 'u7', text: 'Czy na następnej zbiórce będziemy ćwiczyć rozwijanie linii z L2?', time: '15:10' }
+        ];
+
+        // Stan aplikacji
+        let currentUser = null;
+        let selectedLoginUserId = 'u1';
+        let activeVehicleId = null;
+        let activeCompartmentId = null;
+        let activeChatChannel = 'general';
+
+        // ============================================================
+        // POMOCNICZE FUNKCJE
+        // ============================================================
+        function getMemberById(id) {
+            return members.find(m => m.id === id) || { name: 'Nieznany', roleLabel: 'Druh', access: 'druh' };
+        }
+
+        function getRoleColorClass(member) {
+            if (member.isDev) return 'text-amber-400'; // Wyróżniony kolor roli Druh dla Ciebie
+            if (member.access === 'zarzad' || member.access === 'admin') return 'text-red-400';
+            if (member.access === 'mdp') return 'text-sky-400';
+            return 'text-emerald-400';
+        }
+
+        function canManage() {
+            return currentUser && (currentUser.access === 'admin' || currentUser.access === 'zarzad');
+        }
+
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            toast.textContent = text;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2600);
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        // ============================================================
+        // POWIADOMIENIA (PROSTA OBSŁUGA DLA KAŻDEGO)
+        // ============================================================
+        function updateNotifButtonUI() {
+            const icon = document.getElementById('notif-icon');
+            const label = document.getElementById('notif-label');
+            const btn = document.getElementById('notif-btn');
+            if (!btn || !('Notification' in window)) return;
+
+            if (Notification.permission === 'granted') {
+                icon.className = 'fa-solid fa-bell text-emerald-400';
+                label.textContent = 'Włączone';
+                btn.classList.add('border-emerald-500/40');
+            } else if (Notification.permission === 'denied') {
+                icon.className = 'fa-solid fa-bell-slash text-red-400';
+                label.textContent = 'Zablokowane';
+            } else {
+                icon.className = 'fa-regular fa-bell text-amber-400';
+                label.textContent = 'Powiadomienia';
+            }
+        }
+
+        function enableNotifications() {
+            if (!('Notification' in window)) {
+                showToast('Twoja przeglądarka nie obsługuje powiadomień systemowych.');
+                return;
+            }
+            if (Notification.permission === 'granted') {
+                sendLocalNotification('OSP Sokołowice', 'Powiadomienia są już włączone i działają poprawnie!');
+                return;
+            }
+            Notification.requestPermission().then(permission => {
+                updateNotifButtonUI();
+                if (permission === 'granted') {
+                    sendLocalNotification('OSP Sokołowice', 'Gotowe! Będziesz dostawać powiadomienia o ważnych sprawach.');
+                    showToast('Włączono powiadomienia!');
+                } else {
+                    showToast('Nie wyrażono zgody na powiadomienia.');
+                }
+            });
+        }
+
+        function sendLocalNotification(title, body) {
+            // Zawsze pokaż czytelny pasek w środku aplikacji
+            showToast(`${title}: ${body}`);
+            // Jeśli przeglądarka ma zgodę, wyślij też powiadomienie systemowe
+            if ('Notification' in window && Notification.permission === 'granted') {
+                try {
+                    new Notification(title, { body: body, icon: 'logo-osp.png' });
+                } catch (e) {}
+            }
+        }
+
+        // ============================================================
+        // LOGOWANIE I ZAPAMIĘTYWANIE
+        // ============================================================
+        function togglePasswordVisibility() {
+            const input = document.getElementById('login-password');
+            const icon = document.getElementById('toggle-password-icon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        function renderLoginUsers() {
+            const list = document.getElementById('login-user-list');
+            list.innerHTML = members.map(m => {
+                const active = m.id === selectedLoginUserId;
+                return `
+                    <button type="button" onclick="selectLoginUser('${m.id}')"
+                        class="w-full text-left px-3.5 py-2.5 rounded-2xl border transition flex items-center justify-between ${active ? 'bg-red-500/15 border-red-500' : 'bg-zinc-950 border-zinc-800 hover:border-zinc-700'}">
+                        <div>
+                            <div class="text-sm font-bold text-white">${m.name}</div>
+                            <div class="text-[11px] font-medium ${getRoleColorClass(m)}">${m.roleLabel}</div>
+                        </div>
+                        <i class="fa-solid ${active ? 'fa-circle-check text-red-500' : 'fa-circle text-zinc-800'}"></i>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectLoginUser(id) {
+            selectedLoginUserId = id;
+            renderLoginUsers();
+        }
+
+        function switchLoginAccount() {
+            document.getElementById('remembered-user-section').classList.add('hidden');
+            document.getElementById('account-picker-section').classList.remove('hidden');
+            renderLoginUsers();
+        }
+
+        function prepareLoginScreen() {
+            const savedUserId = safeStorageGet('osp_last_user_id');
+            const savedPwd = safeStorageGet('osp_saved_pwd');
+            const picker = document.getElementById('account-picker-section');
+            const remSection = document.getElementById('remembered-user-section');
+            const pwdInput = document.getElementById('login-password');
+
+            if (savedUserId && members.some(m => m.id === savedUserId)) {
+                selectedLoginUserId = savedUserId;
+                const m = getMemberById(savedUserId);
+                document.getElementById('remembered-user-name').textContent = m.name;
+                const roleEl = document.getElementById('remembered-user-role');
+                roleEl.textContent = m.roleLabel;
+                roleEl.className = `text-xs font-medium mt-0.5 ${getRoleColorClass(m)}`;
+                picker.classList.add('hidden');
+                remSection.classList.remove('hidden');
+            } else {
+                picker.classList.remove('hidden');
+                remSection.classList.add('hidden');
+                renderLoginUsers();
+            }
+
+            if (savedPwd) {
+                pwdInput.value = savedPwd;
+                document.getElementById('remember-me').checked = true;
+            }
+        }
+
+        function login() {
+            const member = getMemberById(selectedLoginUserId);
+            const pwd = document.getElementById('login-password').value;
+            const remember = document.getElementById('remember-me').checked;
+
+            safeStorageSet('osp_last_user_id', member.id);
+            if (remember) {
+                safeStorageSet('osp_saved_pwd', pwd || 'osp2026');
+            } else {
+                safeStorageRemove('osp_saved_pwd');
+            }
+
+            currentUser = member;
+            document.getElementById('login-screen').classList.add('hidden');
+            updateUIForRole();
+            renderVehicles();
+            renderEvents();
+            renderChat();
+            renderMembers();
+            showToast(`Zalogowano: ${currentUser.name}`);
+        }
+
+        function logout() {
+            currentUser = null;
+            document.documentElement.classList.remove('large-mode');
+            prepareLoginScreen();
+            document.getElementById('login-screen').classList.remove('hidden');
+        }
+
+        function applyAccessibilityMode() {
+            const isLarge = Boolean(currentUser && currentUser.largeMode);
+            document.documentElement.classList.toggle('large-mode', isLarge);
+        }
+
+        function updateUIForRole() {
+            document.getElementById('header-user-name').textContent = currentUser.name;
+            const roleEl = document.getElementById('header-user-role');
+            roleEl.textContent = currentUser.roleLabel;
+            roleEl.className = `font-semibold ${getRoleColorClass(currentUser)}`;
+
+            const manage = canManage();
+            document.getElementById('add-event-btn').classList.toggle('hidden', !manage);
+            document.getElementById('add-equipment-btn').classList.toggle('hidden', !manage);
+            document.getElementById('add-member-btn').classList.toggle('hidden', currentUser.access !== 'admin');
+            updateNotifButtonUI();
+        }
+
+        // ============================================================
+        // NAWIGACJA ZAKŁADEK
+        // ============================================================
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const active = btn.dataset.tab === tab;
+                btn.className = `nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl transition ${active ? 'text-red-500 bg-red-500/10 font-semibold' : 'text-zinc-400 hover:text-zinc-200 font-medium'}`;
+            });
+        }
+
+        // ============================================================
+        // ZAKŁADKA: WOZY I SPRZĘT
+        // ============================================================
+        function renderVehicles() {
+            const list = document.getElementById('vehicles-list');
+            list.innerHTML = vehicles.map(v => `
+                <button onclick="openVehicle('${v.id}')" class="text-left bg-zinc-900 hover:bg-zinc-800/90 border ${activeVehicleId === v.id ? 'border-red-500' : 'border-zinc-800'} rounded-3xl p-4 transition flex flex-col gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br ${v.color} flex items-center justify-center shadow-lg">
+                        <i class="fa-solid ${v.icon} text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-extrabold text-white">${v.name}</p>
+                        <p class="text-[11px] text-zinc-400 mt-0.5">${v.type}</p>
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        function openVehicle(vehicleId) {
+            activeVehicleId = vehicleId;
+            const v = vehicles.find(x => x.id === vehicleId);
+            activeCompartmentId = v.compartments[0].id;
+            renderVehicles();
+            renderVehicleDetails();
+        }
+
+        function closeVehicleDetails() {
+            activeVehicleId = null;
+            document.getElementById('vehicle-details').classList.add('hidden');
+            renderVehicles();
+        }
+
+        function renderVehicleDetails() {
+            const v = vehicles.find(x => x.id === activeVehicleId);
+            if (!v) return;
+            document.getElementById('vehicle-details').classList.remove('hidden');
+            document.getElementById('detail-vehicle-type').textContent = v.type;
+            document.getElementById('detail-vehicle-name').textContent = v.name;
+
+            document.getElementById('compartment-tabs').innerHTML = v.compartments.map(c => `
+                <button onclick="selectCompartment('${c.id}')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition ${c.id === activeCompartmentId ? 'bg-red-600 text-white' : 'bg-zinc-950 text-zinc-400 border border-zinc-800'}">
+                    ${c.name}
+                </button>
+            `).join('');
+
+            const comp = v.compartments.find(c => c.id === activeCompartmentId);
+            document.getElementById('active-compartment-title').textContent = comp.name;
+            const eqList = document.getElementById('equipment-list');
+            if (comp.items.length === 0) {
+                eqList.innerHTML = `<p class="text-xs text-zinc-500 py-3">Brak zapisanego sprzętu w tej skrytce.</p>`;
+            } else {
+                eqList.innerHTML = comp.items.map((item, idx) => `
+                    <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                        <div>
+                            <div class="text-sm font-semibold text-white">${item.name} <span class="text-xs text-red-400 ml-1">×${item.qty}</span></div>
+                            <div class="text-xs text-zinc-400 mt-0.5">${item.desc}</div>
+                        </div>
+                        ${canManage() ? `<button onclick="deleteEquipment(${idx})" class="text-zinc-500 hover:text-red-400 p-2"><i class="fa-solid fa-trash text-xs"></i></button>` : ''}
+                    </div>
+                `).join('');
+            }
+        }
+
+        function selectCompartment(id) {
+            activeCompartmentId = id;
+            renderVehicleDetails();
+        }
+
+        function openAddEquipmentModal() {
+            document.getElementById('eq-name').value = '';
+            document.getElementById('eq-qty').value = '1';
+            document.getElementById('eq-desc').value = '';
+            document.getElementById('modal-equipment').classList.remove('hidden');
+        }
+
+        function saveEquipment() {
+            const name = document.getElementById('eq-name').value.trim();
+            const qty = parseInt(document.getElementById('eq-qty').value, 10) || 1;
+            const desc = document.getElementById('eq-desc').value.trim() || 'Wyposażenie pojazdu';
+            if (!name) return;
+
+            const v = vehicles.find(x => x.id === activeVehicleId);
+            const comp = v.compartments.find(c => c.id === activeCompartmentId);
+            comp.items.push({ name, qty, desc });
+            closeModal('modal-equipment');
+            renderVehicleDetails();
+            showToast('Dodano sprzęt do skrytki');
+        }
+
+        function deleteEquipment(idx) {
+            const v = vehicles.find(x => x.id === activeVehicleId);
+            const comp = v.compartments.find(c => c.id === activeCompartmentId);
+            comp.items.splice(idx, 1);
+            renderVehicleDetails();
+            showToast('Usunięto pozycję');
+        }
+
+        // ============================================================
+        // ZAKŁADKA: WYDARZENIA
+        // ============================================================
+        function renderEvents() {
+            const list = document.getElementById('events-list');
+            list.innerHTML = events.map(ev => {
+                const myResp = ev.responses[currentUser.id];
+                const yesIds = Object.keys(ev.responses).filter(k => ev.responses[k] === 'yes');
+                const maybeIds = Object.keys(ev.responses).filter(k => ev.responses[k] === 'maybe');
+                const noIds = Object.keys(ev.responses).filter(k => ev.responses[k] === 'no');
+
+                return `
+                    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-4 space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h4 class="text-base font-bold text-white">${ev.title}</h4>
+                                <p class="text-xs text-red-400 font-medium mt-0.5">
+                                    <i class="fa-regular fa-calendar mr-1"></i>${ev.date} • ${ev.time}
+                                </p>
+                                <p class="text-xs text-zinc-400 mt-0.5">
+                                    <i class="fa-solid fa-location-dot mr-1"></i>${ev.location}
+                                </p>
+                            </div>
+                            ${canManage() ? `<button onclick="deleteEvent('${ev.id}')" class="text-zinc-500 hover:text-red-400 p-1.5"><i class="fa-solid fa-trash text-xs"></i></button>` : ''}
+                        </div>
+                        <p class="text-xs text-zinc-300 leading-relaxed">${ev.desc}</p>
+
+                        <div class="grid grid-cols-3 gap-2 pt-1">
+                            <button onclick="setEventResponse('${ev.id}', 'yes')" class="py-2 rounded-xl text-xs font-bold border transition ${myResp === 'yes' ? 'bg-emerald-600 border-emerald-500 text-white' : 'bg-zinc-950 border-zinc-800 text-zinc-300'}">
+                                Jadę (${yesIds.length})
+                            </button>
+                            <button onclick="setEventResponse('${ev.id}', 'maybe')" class="py-2 rounded-xl text-xs font-bold border transition ${myResp === 'maybe' ? 'bg-amber-600 border-amber-500 text-white' : 'bg-zinc-950 border-zinc-800 text-zinc-300'}">
+                                Może (${maybeIds.length})
+                            </button>
+                            <button onclick="setEventResponse('${ev.id}', 'no')" class="py-2 rounded-xl text-xs font-bold border transition ${myResp === 'no' ? 'bg-red-600 border-red-500 text-white' : 'bg-zinc-950 border-zinc-800 text-zinc-300'}">
+                                Nie (${noIds.length})
+                            </button>
+                        </div>
+
+                        ${yesIds.length > 0 ? `
+                            <div class="pt-2 border-t border-zinc-800/80">
+                                <p class="text-[11px] font-semibold text-emerald-400 mb-1.5">Zapisani (Jadę):</p>
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${yesIds.map(id => {
+                                        const m = getMemberById(id);
+                                        return `<span class="bg-zinc-950 border border-emerald-500/30 px-2.5 py-1 rounded-xl text-[11px]"><span class="text-white font-medium">${m.name}</span> <span class="${getRoleColorClass(m)} ml-1">${m.roleLabel}</span></span>`;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        ${maybeIds.length > 0 ? `
+                            <div class="pt-2 border-t border-zinc-800/80">
+                                <p class="text-[11px] font-semibold text-amber-400 mb-1.5">Niepewni (Może):</p>
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${maybeIds.map(id => {
+                                        const m = getMemberById(id);
+                                        return `<span class="bg-zinc-950 border border-amber-500/30 px-2.5 py-1 rounded-xl text-[11px]"><span class="text-white font-medium">${m.name}</span> <span class="${getRoleColorClass(m)} ml-1">${m.roleLabel}</span></span>`;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function setEventResponse(eventId, status) {
+            const ev = events.find(e => e.id === eventId);
+            ev.responses[currentUser.id] = status;
+            renderEvents();
+            if (status === 'yes') {
+                showToast('Zapisano! Przypomnimy Ci 2 dni przed wydarzeniem.');
+            }
+        }
+
+        function checkUpcomingReminders() {
+            if (!currentUser) return;
+            const now = new Date();
+            now.setHours(0, 0, 0, 0);
+
+            events.forEach(ev => {
+                if (ev.responses[currentUser.id] !== 'yes') return;
+                const evDate = new Date(ev.date + 'T00:00:00');
+                const diffDays = Math.round((evDate - now) / (1000 * 60 * 60 * 24));
+                if (diffDays >= 0 && diffDays <= 2) {
+                    const msg = diffDays === 0
+                        ? `Dziś masz: ${ev.title} (${ev.time})`
+                        : `Przypomnienie: za ${diffDays} ${diffDays === 1 ? 'dzień' : 'dni'} masz „${ev.title}” (${ev.time})`;
+                    showToast(msg);
+                }
+            });
+        }
+
+        function openAddEventModal() {
+            document.getElementById('ev-title').value = '';
+            document.getElementById('ev-date').value = '2026-04-20';
+            document.getElementById('ev-location').value = 'Remiza OSP Sokołowice';
+            document.getElementById('ev-desc').value = '';
+            document.getElementById('modal-event').classList.remove('hidden');
+        }
+
+        function saveEvent() {
+            const title = document.getElementById('ev-title').value.trim();
+            if (!title) return;
+            events.unshift({
+                id: 'e' + Date.now(),
+                title,
+                date: document.getElementById('ev-date').value || '2026-04-20',
+                time: document.getElementById('ev-time').value || '16:00',
+                location: document.getElementById('ev-location').value.trim() || 'Remiza OSP',
+                desc: document.getElementById('ev-desc').value.trim() || '',
+                responses: {}
+            });
+            closeModal('modal-event');
+            renderEvents();
+            renderChat();
+            renderMembers();
+            showToast(`Zalogowano: ${currentUser.name}`);
+            setTimeout(checkUpcomingReminders, 2800);
+        }
+
+        function logout() {
+        }
+
+        // ============================================================
+        // ZAKŁADKA: CZAT
+        // ============================================================
+        function switchChatChannel(ch) {
+            activeChatChannel = ch;
+            document.querySelectorAll('.chat-channel-btn').forEach(btn => {
+                const active = btn.dataset.channel === ch;
+                btn.className = `chat-channel-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${active ? 'bg-red-600 text-white' : 'bg-zinc-900 text-zinc-400 border border-zinc-800'}`;
+            });
+            renderChat();
+        }
+
+        function renderChat() {
+            const box = document.getElementById('chat-messages');
+            const filtered = messages.filter(m => m.channel === activeChatChannel);
+            box.innerHTML = filtered.map(msg => {
+                const m = getMemberById(msg.userId);
+                const isMe = msg.userId === currentUser.id;
+                return `
+                    <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+                        <div class="max-w-[85%] bg-zinc-900 border ${isMe ? 'border-red-500/40' : 'border-zinc-800'} rounded-2xl px-3.5 py-2.5">
+                            <div class="flex items-baseline justify-between gap-3 mb-1">
+                                <div>
+                                    <span class="text-xs font-bold text-white">${m.name}</span>
+                                    <span class="text-[10px] font-medium ${getRoleColorClass(m)} ml-1.5">${m.roleLabel}</span>
+                                </div>
+                                <span class="text-[10px] text-zinc-500">${msg.time}</span>
+                            </div>
+                            <p class="text-xs text-zinc-200 leading-relaxed">${msg.text}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            box.scrollTop = box.scrollHeight;
+
+            const readonly = activeChatChannel === 'important' && !canManage();
+            document.getElementById('chat-input').disabled = readonly;
+            document.getElementById('chat-send-btn').disabled = readonly;
+            document.getElementById('chat-readonly-note').classList.toggle('hidden', !readonly);
+        }
+
+        function sendMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+            const now = new Date();
+            const time = now.toTimeString().slice(0, 5);
+            messages.push({ id: 'm' + Date.now(), channel: activeChatChannel, userId: currentUser.id, text, time });
+            input.value = '';
+            renderChat();
+            if (activeChatChannel === 'important') {
+                sendLocalNotification('Ważne ogłoszenie', text);
+            }
+        }
+
+        // ============================================================
+        // ZAKŁADKA: KADRA
+        // ============================================================
+        function renderMembers() {
+            const list = document.getElementById('members-list');
+            const isAdmin = currentUser && currentUser.access === 'admin';
+            list.innerHTML = members.map(m => `
+                <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-sm font-bold text-white truncate">${m.name}</p>
+                        <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+                            <p class="text-xs font-semibold ${getRoleColorClass(m)}">${m.roleLabel}</p>
+                            ${m.largeMode ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400">A+ Duży tryb</span>` : ''}
+                        </div>
+                    </div>
+                    ${isAdmin ? `
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="toggleMemberLargeMode('${m.id}')" title="Przełącz duży tryb dla tej osoby"
+                                class="text-[11px] font-bold px-2.5 py-1.5 rounded-xl border transition ${m.largeMode ? 'bg-amber-500/20 border-amber-500 text-amber-300' : 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-white'}">
+                                A+
+                            </button>
+                            ${m.id !== currentUser.id ? `
+                                <button onclick="deleteMember('${m.id}')" class="text-zinc-500 hover:text-red-400 p-2">
+                                    <i class="fa-solid fa-trash text-xs"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function toggleMemberLargeMode(id) {
+            const member = members.find(m => m.id === id);
+            if (!member) return;
+            member.largeMode = !member.largeMode;
+            if (currentUser && currentUser.id === id) {
+                currentUser.largeMode = member.largeMode;
+                applyAccessibilityMode();
+            }
+            renderMembers();
+            showToast(member.largeMode ? `Włączono duży tryb: ${member.name}` : `Wyłączono duży tryb: ${member.name}`);
+        }
+
+        function openAddMemberModal() {
+            document.getElementById('mem-name').value = '';
+            document.getElementById('mem-large-mode').checked = false;
+            document.getElementById('modal-member').classList.remove('hidden');
+        }
+
+        function saveMember() {
+            const name = document.getElementById('mem-name').value.trim();
+            if (!name) return;
+            members.push({
+                id: 'u' + Date.now(),
+                name,
+                roleLabel: document.getElementById('mem-role-label').value,
+                access: document.getElementById('mem-access').value,
+                largeMode: document.getElementById('mem-large-mode').checked
+            });
+            closeModal('modal-member');
+            renderMembers();
+            showToast('Dodano nową osobę');
+        }
+
+        function deleteMember(id) {
+            members = members.filter(m => m.id !== id);
+            renderMembers();
+            showToast('Usunięto z kadry');
+        }
+
+        // Start aplikacji
+        prepareLoginScreen();
+    </script>
+</body>
+</html>
