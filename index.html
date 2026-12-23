@@ -1227,22 +1227,51 @@
             } catch (e) {}
         }
 
-        function sendSystemNotification(title, body, targetTab = null) {
+        let swRegistration = null;
+
+        async function registerAppServiceWorker() {
+            if (!('serviceWorker' in navigator)) return null;
+            try {
+                swRegistration = await navigator.serviceWorker.register('./sw.js');
+                navigator.serviceWorker.addEventListener('message', (event) => {
+                    if (event.data?.type === 'OPEN_TAB' && event.data?.tab && currentUser) {
+                        switchTab(event.data.tab);
+                    }
+                });
+                return swRegistration;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        async function sendSystemNotification(title, body, targetTab = null) {
             triggerVibration();
             playNotificationSound();
 
             if (!('Notification' in window) || Notification.permission !== 'granted') {
                 return;
             }
+
+            const options = {
+                body,
+                icon: 'logo-osp.png',
+                badge: 'logo-osp.png',
+                vibrate: [200, 100, 200],
+                tag: targetTab ? `osp-${targetTab}` : 'osp-alert',
+                renotify: true,
+                data: {
+                    targetTab: targetTab || activeTab,
+                    url: './index.html'
+                }
+            };
+
             try {
-                const notif = new Notification(title, {
-                    body,
-                    icon: 'logo-osp.png',
-                    badge: 'logo-osp.png',
-                    vibrate: [200, 100, 200],
-                    tag: targetTab ? `osp-${targetTab}` : 'osp-alert',
-                    renotify: true
-                });
+                const reg = swRegistration || (await navigator.serviceWorker?.getRegistration?.());
+                if (reg && typeof reg.showNotification === 'function') {
+                    await reg.showNotification(title, options);
+                    return;
+                }
+                const notif = new Notification(title, options);
                 notif.onclick = () => {
                     window.focus();
                     if (targetTab) switchTab(targetTab);
@@ -2571,6 +2600,11 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             try {
+                registerAppServiceWorker();
+                const hashMatch = window.location.hash.match(/tab=(vehicles|events|chat|roster)/);
+                if (hashMatch) {
+                    activeTab = hashMatch[1];
+                }
                 if (savedAuthState.rememberMe && savedAuthState.lastUserId) {
                     const rememberedUser = users.find(u => u.id === savedAuthState.lastUserId);
                     if (rememberedUser) {
