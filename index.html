@@ -2,11 +2,11 @@
 <html lang="pl" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="theme-color" content="#0b0b0d">
+    <meta name="theme-color" content="#09090b">
     <title>OSP Sokołowice — System Jednostki</title>
     <link rel="manifest" href="manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,7 +19,7 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif']
+                        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
                     }
                 }
             }
@@ -27,45 +27,70 @@
     </script>
     <style>
         .hidden { display: none !important; }
-        body { background-color: #070708; color: #f4f4f5; margin: 0; font-family: 'Inter', system-ui, sans-serif; }
-        /* Lepszy kontrast i czytelnosc tekstow bez zmiany ukladu aplikacji */
+
+        html {
+            height: 100%;
+            background-color: #09090b;
+            -webkit-text-size-adjust: 100%;
+        }
+
         body {
-            color: #f4f4f5 !important;
+            min-height: 100%;
+            min-height: 100dvh;
             background-color: #09090b !important;
+            color: #f4f4f5 !important;
+            margin: 0;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow-x: clip;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
         }
-        .text-zinc-500 {
-            color: #a1a1aa !important;
+
+        /* Zapobieganie automatycznemu przybliżaniu na iOS (iPhone 16 Pro / Safari) przy fokusu pól */
+        input, select, textarea {
+            font-size: 16px;
         }
-        .text-zinc-400 {
-            color: #d4d4d8 !important;
-        }
-        .text-zinc-300 {
-            color: #e4e4e7 !important;
-        }
+
+        .text-zinc-500 { color: #a1a1aa !important; }
+        .text-zinc-400 { color: #d4d4d8 !important; }
+        .text-zinc-300 { color: #e4e4e7 !important; }
+
         input::placeholder,
         textarea::placeholder {
             color: #a1a1aa !important;
         }
+
         .border-zinc-800,
         .border-zinc-800\/80,
         .border-zinc-800\/90,
         .border-zinc-900 {
             border-color: rgba(113, 113, 122, 0.42) !important;
         }
-        /* Spokojne, dobrze czytelne kolory czatu dla starszych osob */
+
         #chat-messages {
             background-color: #0e0e11 !important;
+            scrollbar-width: thin;
+            scrollbar-color: #3f3f46 transparent;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
         }
+
         .osp-bubble-other {
             background-color: #242429 !important;
             border: 1px solid rgba(161, 161, 170, 0.25) !important;
             color: #f4f4f5 !important;
+            border-radius: 20px;
+            border-bottom-left-radius: 6px;
         }
+
         .osp-bubble-mine {
-            background: #2f1518 !important;
-            border: 1px solid rgba(224, 72, 86, 0.45) !important;
-            color: #f8f8fa !important;
+            background: linear-gradient(135deg, #d92638 0%, #b81d2d 100%) !important;
+            border: none !important;
+            color: #ffffff !important;
+            border-radius: 20px;
+            border-bottom-right-radius: 6px;
         }
+
         #tab-chat .text-\[\#e04856\] {
             color: #f28b94 !important;
         }
@@ -73,69 +98,29 @@
             background-color: rgba(217, 38, 56, 0.22) !important;
             color: #f7b2b8 !important;
         }
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar {
             -ms-overflow-style: none;
             scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
         }
-        #chat-messages {
-            scrollbar-width: thin;
-            scrollbar-color: #3f3f46 transparent;
-            background-color: #0d0d10;
-        }
-        #chat-messages::-webkit-scrollbar {
-            width: 6px;
-        }
-        #chat-messages::-webkit-scrollbar-track {
-            background: transparent;
-        }
+
+        #chat-messages::-webkit-scrollbar { width: 6px; }
+        #chat-messages::-webkit-scrollbar-track { background: transparent; }
         #chat-messages::-webkit-scrollbar-thumb {
             background-color: #3f3f46;
             border-radius: 9999px;
         }
-        #chat-messages::-webkit-scrollbar-thumb:hover {
-            background-color: #d92638;
-        }
-        #chat-mention-popup {
-            scrollbar-width: thin;
-            scrollbar-color: #692229 #141418;
-        }
-        #chat-mention-popup::-webkit-scrollbar {
-            width: 6px;
-        }
-        #chat-mention-popup::-webkit-scrollbar-track {
-            background: #141418;
-            border-radius: 9999px;
-            margin: 6px 0;
-        }
-        #chat-mention-popup::-webkit-scrollbar-thumb {
-            background-color: #692229;
-            border-radius: 9999px;
-        }
-        #chat-mention-popup::-webkit-scrollbar-thumb:hover {
-            background-color: #d92638;
-        }
+        #chat-messages::-webkit-scrollbar-thumb:hover { background-color: #d92638; }
+
+        #chat-mention-popup,
         #chat-emoji-popup {
             scrollbar-width: thin;
             scrollbar-color: #692229 #141418;
+            -webkit-overflow-scrolling: touch;
         }
-        #chat-emoji-popup::-webkit-scrollbar {
-            width: 6px;
-        }
-        #chat-emoji-popup::-webkit-scrollbar-track {
-            background: #141418;
-            border-radius: 9999px;
-            margin: 6px 0;
-        }
-        #chat-emoji-popup::-webkit-scrollbar-thumb {
-            background-color: #692229;
-            border-radius: 9999px;
-        }
-        #chat-emoji-popup::-webkit-scrollbar-thumb:hover {
-            background-color: #d92638;
-        }
+
         .chat-msg-row .reaction-trigger-btn {
             opacity: 0;
             transition: opacity 0.15s ease, transform 0.15s ease;
@@ -147,9 +132,10 @@
         }
         @media (hover: none) {
             .chat-msg-row .reaction-trigger-btn {
-                opacity: 0.65;
+                opacity: 0.72;
             }
         }
+
         .reaction-pill-pop {
             animation: reactionPop 0.14s cubic-bezier(0.2, 0.9, 0.3, 1.2);
         }
@@ -157,124 +143,104 @@
             0% { transform: scale(0.8); opacity: 0; }
             100% { transform: scale(1); opacity: 1; }
         }
-        .osp-bubble-mine {
-            background: linear-gradient(135deg, #d92638 0%, #b81d2d 100%);
-            border: none;
-            color: #ffffff;
-            border-radius: 20px;
-            border-bottom-right-radius: 6px;
-        }
-        .osp-bubble-other {
-            background-color: #27272d;
-            border: none;
-            color: #f4f4f5;
-            border-radius: 20px;
-            border-bottom-left-radius: 6px;
-        }
+
         .modal-backdrop {
             backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
         }
+
+        /* Tryb A+ */
         body.a-plus-mode {
             font-size: 20px;
             line-height: 1.65;
             letter-spacing: 0.01em;
         }
         body.a-plus-mode #app-screen h2 {
-            font-size: 1.85rem !important;
+            font-size: 1.75rem !important;
             line-height: 1.3 !important;
         }
         body.a-plus-mode #app-screen h3 {
-            font-size: 1.35rem !important;
+            font-size: 1.3rem !important;
             line-height: 1.35 !important;
         }
         body.a-plus-mode #app-screen p,
         body.a-plus-mode #app-screen span,
         body.a-plus-mode #app-screen button,
         body.a-plus-mode #app-screen input,
-        body.a-plus-mode #app-screen select {
-            font-size: 1.15rem;
+        body.a-plus-mode #app-screen select,
+        body.a-plus-mode #app-screen textarea {
+            font-size: 1.12rem;
         }
         body.a-plus-mode #app-screen button,
         body.a-plus-mode #app-screen input,
         body.a-plus-mode #app-screen select {
             min-height: 48px;
         }
-        body.a-plus-mode #app-screen .text-\[10px\],
-        body.a-plus-mode #app-screen .text-\[11px\],
-        body.a-plus-mode #app-screen .text-xs {
-            font-size: 1rem !important;
-        }
-        body.a-plus-mode #app-screen article,
-        body.a-plus-mode #app-screen .rounded-2xl,
-        body.a-plus-mode #app-screen .rounded-xl {
-            border-color: rgba(212, 212, 216, 0.55) !important;
-            background-color: #18181c;
-        }
-        body.a-plus-mode #app-screen nav {
-            padding-top: 4px;
-            padding-bottom: 4px;
-        }
         body.a-plus-mode #app-screen nav button {
-            min-height: 58px;
+            min-height: 56px;
             padding-top: 8px;
             padding-bottom: 8px;
         }
-        body.a-plus-mode #app-screen nav span {
-            font-size: 1rem !important;
-            font-weight: 700 !important;
+
+        /* Bezpieczne strefy (Dynamic Island, notche, pasek gestów iOS/Android) */
+        #app-screen {
+            height: 100dvh;
+            max-height: 100dvh;
+            width: 100%;
         }
-        html, body {
-            touch-action: manipulation;
-            -webkit-tap-highlight-color: transparent;
-            overscroll-behavior-y: none;
-        }
-        /* Safe area for notched phones (iPhone/Android gesture bar) */
-        header {
+
+        header.app-header {
             padding-top: env(safe-area-inset-top);
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
         }
-        nav.fixed.bottom-0 {
+
+        nav.bottom-nav {
             padding-bottom: env(safe-area-inset-bottom);
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
         }
-        #app-screen main {
-            padding-bottom: calc(5.2rem + env(safe-area-inset-bottom));
-        }
-        /* Bigger comfortable tap targets on mobile */
+
+        /* Wygodne pola dotyku i układ mobilny (iPhone 16 Pro / Android) */
         @media (max-width: 640px) {
             .nav-tab {
-                min-width: 68px;
+                min-width: 64px;
                 min-height: 52px;
-                padding-left: 10px;
-                padding-right: 10px;
+                padding: 6px 6px;
+                flex: 1 1 0;
+            }
+            .nav-tab span {
+                font-size: 10px !important;
+                line-height: 1.15;
+            }
+            #chat-form {
+                padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
             }
             #chat-form button,
             #chat-input {
                 min-height: 44px;
             }
             #chat-input {
-                font-size: 16px !important; /* Prevents iOS auto-zoom on focus */
+                font-size: 16px !important;
             }
-            .mobile-scroll-row {
-                display: flex;
-                flex-wrap: nowrap;
-                overflow-x: auto;
-                -webkit-overflow-scrolling: touch;
-                scrollbar-width: none;
-                padding-bottom: 2px;
+            .touch-btn {
+                min-height: 44px;
             }
-            .mobile-scroll-row::-webkit-scrollbar {
-                display: none;
-            }
-            .mobile-scroll-row > button {
-                flex: 0 0 auto;
-                white-space: nowrap;
+        }
+
+        /* Lekka optymalizacja na szersze ekrany (tablet / komputer) */
+        @media (min-width: 1024px) {
+            main.app-main {
+                padding-left: 2rem;
+                padding-right: 2rem;
             }
         }
     </style>
 </head>
-<body class="bg-[#070708] text-zinc-100 font-sans antialiased selection:bg-[#d92638] selection:text-white">
+<body class="bg-[#09090b] text-zinc-100 font-sans antialiased selection:bg-[#d92638] selection:text-white">
 
     <!-- EKRAN LOGOWANIA -->
-    <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
+    <div id="login-screen" class="min-h-[100dvh] flex items-center justify-center p-4 sm:p-6" style="padding-top: calc(1rem + env(safe-area-inset-top)); padding-bottom: calc(1rem + env(safe-area-inset-bottom));">
         <div class="w-full max-w-[460px] bg-[#141416] border border-zinc-800/80 rounded-[28px] p-5 sm:p-7 shadow-2xl space-y-5">
             <div class="flex flex-col items-center text-center space-y-2.5">
                 <div class="w-16 h-16 rounded-2xl bg-[#d92638] flex items-center justify-center shadow-lg overflow-hidden">
@@ -290,15 +256,15 @@
             <div id="login-account-picker" class="space-y-3">
                 <div class="space-y-1.5">
                     <label for="login-fullname" class="block text-xs font-semibold text-zinc-300">Imię i nazwisko</label>
-                    <input id="login-fullname" type="text" placeholder="np. Jan Kowalski" autocomplete="name" class="w-full bg-[#1b1b1f] border border-zinc-800 focus:border-[#d92638] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none transition">
-                    <p class="text-[11px] text-zinc-500">Nowe konto zostanie utworzone z Twoim hasłem. Jeśli już istnieje w kadrze, wpisz swoje hasło.</p>
+                    <input id="login-fullname" type="text" placeholder="np. Jan Kowalski" autocomplete="name" class="w-full min-h-[44px] bg-[#1b1b1f] border border-zinc-800 focus:border-[#d92638] rounded-xl px-3.5 py-2.5 text-[16px] sm:text-sm text-white placeholder-zinc-500 outline-none transition">
+                    <p class="text-[11px] text-zinc-400">Nowe konto zostanie utworzone z Twoim hasłem. Jeśli już istnieje w kadrze, wpisz swoje hasło.</p>
                 </div>
             </div>
 
             <!-- TRYB 2: Karta wybranego konta -->
             <div id="login-returning-card" class="hidden bg-[#1a1a1f] border border-zinc-800/90 rounded-2xl p-3.5 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-xl bg-[#2a1316] text-[#e04856] flex items-center justify-center shrink-0">
+                    <div class="w-11 h-11 rounded-xl bg-[#2a1316] text-[#e04856] flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
                         </svg>
@@ -308,15 +274,15 @@
                         <div id="returning-user-func" class="text-xs text-zinc-400 truncate">Druh</div>
                     </div>
                 </div>
-                <button type="button" onclick="showAccountPicker()" class="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-[#25252c] hover:bg-zinc-700 text-zinc-200 transition shrink-0">Zmień konto</button>
+                <button type="button" onclick="showAccountPicker()" class="min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#25252c] hover:bg-zinc-700 text-zinc-200 transition shrink-0">Zmień konto</button>
             </div>
 
-            <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-3 pt-1">
+            <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-3.5 pt-1">
                 <div class="space-y-1.5">
                     <label for="login-password" class="block text-xs font-semibold text-zinc-300">Hasło</label>
                     <div class="relative">
-                        <input id="login-password" type="password" placeholder="Wpisz swoje hasło (min. 4 znaki)" class="w-full bg-[#1b1b1f] border border-zinc-800 focus:border-[#d92638] rounded-xl pl-3.5 pr-11 py-2.5 text-sm text-white placeholder-zinc-500 outline-none transition">
-                        <button type="button" onclick="togglePasswordVisibility()" title="Pokaż / ukryj hasło" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-zinc-400 hover:text-white transition">
+                        <input id="login-password" type="password" placeholder="Wpisz swoje hasło (min. 4 znaki)" autocomplete="current-password" class="w-full min-h-[44px] bg-[#1b1b1f] border border-zinc-800 focus:border-[#d92638] rounded-xl pl-3.5 pr-12 py-2.5 text-[16px] sm:text-sm text-white placeholder-zinc-500 outline-none transition">
+                        <button type="button" onclick="togglePasswordVisibility()" aria-label="Pokaż lub ukryj hasło" class="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-zinc-400 hover:text-white transition">
                             <svg id="eye-icon-open" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
@@ -330,16 +296,16 @@
                 </div>
 
                 <div class="flex items-center justify-between gap-3 text-xs text-zinc-300 px-0.5">
-                    <label class="flex items-center gap-2 cursor-pointer select-none">
+                    <label class="flex items-center gap-2 min-h-[36px] cursor-pointer select-none">
                         <input id="login-remember-me" type="checkbox" class="accent-[#d92638] w-4 h-4 rounded" checked>
                         <span>Zapamiętaj mnie</span>
                     </label>
-                    <button type="button" onclick="openForgotPasswordModal()" class="text-xs font-medium text-zinc-400 hover:text-[#ff6b78] transition">
+                    <button type="button" onclick="openForgotPasswordModal()" class="min-h-[36px] px-1 text-xs font-medium text-zinc-400 hover:text-[#ff6b78] transition">
                         Nie pamiętam hasła
                     </button>
                 </div>
 
-                <button type="submit" class="w-full py-3.5 px-5 rounded-2xl bg-[#d92638] hover:bg-[#e53143] active:scale-[0.99] text-white font-semibold text-sm transition flex items-center justify-center gap-2 shadow-lg">
+                <button type="submit" class="w-full min-h-[48px] py-3.5 px-5 rounded-2xl bg-[#d92638] hover:bg-[#e53143] active:scale-[0.99] text-white font-semibold text-sm transition flex items-center justify-center gap-2 shadow-lg">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
                     </svg>
@@ -350,67 +316,71 @@
     </div>
 
     <!-- GŁÓWNA APLIKACJA -->
-    <div id="app-screen" class="hidden h-[100dvh] flex flex-col overflow-hidden">
-        <header class="shrink-0 z-30 bg-[#0b0b0d]/95 backdrop-blur-md border-b border-zinc-900">
-            <div class="max-w-[1440px] mx-auto px-4 sm:px-7 h-16 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-xl bg-[#d92638] flex items-center justify-center shrink-0 overflow-hidden">
-                        <img src="logo-osp.png" alt="Logo OSP" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" class="w-8 h-8 object-contain">
+    <div id="app-screen" class="hidden flex flex-col overflow-hidden">
+        <header class="app-header shrink-0 z-30 bg-[#0b0b0d]/95 backdrop-blur-md border-b border-zinc-900">
+            <div class="max-w-[1440px] mx-auto px-3 sm:px-6 min-h-[60px] py-2 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#d92638] flex items-center justify-center shrink-0 overflow-hidden">
+                        <img src="logo-osp.png" alt="Logo OSP" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" class="w-7 h-7 sm:w-8 sm:h-8 object-contain">
                         <span class="hidden text-xs font-extrabold text-white">OSP</span>
                     </div>
                     <div class="min-w-0">
                         <div class="font-bold text-sm sm:text-base text-white leading-tight truncate">OSP Sokołowice</div>
-                        <div id="header-user-sub" class="text-xs text-zinc-400 leading-tight truncate"></div>
+                        <div id="header-user-sub" class="text-[11px] sm:text-xs text-zinc-400 leading-tight truncate"></div>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-2 shrink-0">
-                    <button id="btn-preview-druh" type="button" onclick="toggleDruhPreview()" class="hidden items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-zinc-950 transition">
-                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <button id="btn-preview-druh" type="button" onclick="toggleDruhPreview()" class="hidden items-center gap-1 min-h-[38px] px-2.5 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-amber-500 hover:bg-amber-400 text-zinc-950 transition">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                             <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                         </svg>
-                        <span id="preview-druh-label">Widok: Admin</span>
+                        <span id="preview-druh-label" class="hidden md:inline">Widok: Admin</span>
                     </button>
 
-                    <button id="btn-reset-alerts" type="button" onclick="switchTab('roster')" title="Prośby o reset hasła" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 transition">
-                        <span>Resety</span>
+                    <button id="btn-reset-alerts" type="button" onclick="switchTab('roster')" title="Prośby o reset hasła" class="hidden items-center gap-1 min-h-[38px] px-2.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 transition">
+                        <span class="hidden sm:inline">Resety</span>
                         <span id="header-reset-count" class="px-1.5 py-0.5 rounded-full bg-amber-500 text-zinc-950 text-[10px] font-extrabold leading-none">0</span>
                     </button>
 
-                    <button id="btn-enable-notif" type="button" onclick="requestNotificationPermission()" title="Powiadomienia na telefon" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[#18181c] hover:bg-[#222228] text-zinc-300 border border-zinc-800 transition">
-                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                        </svg>
-                        <span id="notif-btn-label" class="hidden sm:inline">Powiadomienia</span>
+                    <button id="btn-header-aplus" type="button" onclick="toggleMyAPlusMode()" title="Powiększ / zmniejsz tekst (tryb A+)" aria-label="Tryb dużego tekstu A+" class="flex items-center justify-center min-w-[38px] min-h-[38px] px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#18181c] hover:bg-[#222228] text-zinc-200 border border-zinc-800 transition">
+                        <span>A+</span>
                     </button>
 
-                    <button type="button" onclick="logoutUser()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#18181c] hover:bg-[#222228] text-zinc-200 border border-zinc-800 transition">
-                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <button id="btn-enable-notif" type="button" onclick="requestNotificationPermission()" title="Powiadomienia na telefon" aria-label="Powiadomienia na telefon" class="flex items-center justify-center gap-1.5 min-w-[38px] min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#18181c] hover:bg-[#222228] text-zinc-300 border border-zinc-800 transition">
+                        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                        </svg>
+                        <span id="notif-btn-label" class="hidden lg:inline">Powiadomienia</span>
+                    </button>
+
+                    <button type="button" onclick="logoutUser()" aria-label="Wyloguj" class="flex items-center justify-center gap-1.5 min-w-[38px] min-h-[38px] px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#18181c] hover:bg-[#222228] text-zinc-200 border border-zinc-800 transition">
+                        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                         </svg>
-                        <span>Wyloguj</span>
+                        <span class="hidden sm:inline">Wyloguj</span>
                     </button>
                 </div>
             </div>
         </header>
 
-        <div id="toast-banner" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] bg-[#18181c] border border-[#d92638]/60 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-3 text-xs sm:text-sm">
+        <div id="toast-banner" class="hidden fixed left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] bg-[#18181c] border border-[#d92638]/60 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-3 text-xs sm:text-sm" style="top: calc(4.25rem + env(safe-area-inset-top));">
             <span id="toast-text" class="font-medium"></span>
-            <button type="button" onclick="hideToast()" class="text-zinc-400 hover:text-white text-xs font-semibold">OK</button>
+            <button type="button" onclick="hideToast()" class="min-h-[32px] px-2.5 rounded-lg bg-[#25252c] text-zinc-300 hover:text-white text-xs font-semibold shrink-0">OK</button>
         </div>
 
-        <main class="flex-1 min-h-0 max-w-[1440px] w-full mx-auto px-4 sm:px-7 pt-5 sm:pt-7 pb-20 flex flex-col overflow-hidden">
+        <main class="app-main flex-1 min-h-0 max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-4 sm:pt-6 pb-4 flex flex-col overflow-hidden">
 
             <!-- ZAKŁADKA 1: WOZY I SPRZĘT -->
-            <section id="tab-vehicles" class="tab-content flex flex-col flex-1 min-h-0 gap-4">
-                <div id="vehicles-header-row" class="shrink-0 flex items-center justify-between gap-3">
-                    <div>
-                        <h2 id="vehicles-title" class="text-xl sm:text-2xl font-bold text-white">Wozy i sprzęt</h2>
-                        <p id="vehicles-subtitle" class="text-xs sm:text-sm text-zinc-400 mt-0.5">Wybierz wóz i sprawdź wyposażenie skrytek</p>
+            <section id="tab-vehicles" class="tab-content flex flex-col flex-1 min-h-0 gap-3.5">
+                <div id="vehicles-header-row" class="shrink-0 flex items-center justify-between gap-2.5">
+                    <div class="min-w-0">
+                        <h2 id="vehicles-title" class="text-lg sm:text-2xl font-bold text-white truncate">Wozy i sprzęt</h2>
+                        <p id="vehicles-subtitle" class="text-xs sm:text-sm text-zinc-400 mt-0.5 truncate">Wybierz wóz i sprawdź wyposażenie skrytek</p>
                     </div>
-                    <div id="vehicle-manager-actions" class="hidden items-center gap-2">
-                        <button type="button" onclick="openAddCompartmentModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#d92638] hover:bg-[#e53143] text-white transition">
+                    <div id="vehicle-manager-actions" class="hidden items-center gap-2 shrink-0">
+                        <button type="button" onclick="openAddCompartmentModal()" class="flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold bg-[#d92638] hover:bg-[#e53143] text-white transition">
                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
                             </svg>
@@ -420,90 +390,103 @@
                 </div>
 
                 <!-- WYSZUKIWARKA SPRZĘTU -->
-                <div id="equipment-search-box" class="shrink-0 max-w-5xl w-full mx-auto space-y-2.5">
+                <div id="equipment-search-box" class="shrink-0 max-w-5xl w-full mx-auto space-y-2">
                     <div class="relative">
-                        <svg class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <svg class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
                         </svg>
-                        <input id="equipment-search-input" type="text" oninput="renderEquipmentSearchResults()" placeholder="Szukaj sprzętu w wozach (np. wąż, piła, rozdzielacz, latarki)..." class="w-full bg-[#141416] border border-zinc-800/90 focus:border-[#d92638] rounded-xl pl-10 pr-20 py-2 text-xs sm:text-sm text-white placeholder-zinc-500 outline-none transition">
-                        <button id="equipment-search-clear" type="button" onclick="clearEquipmentSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white bg-[#1f1f24] transition">Wyczyść</button>
+                        <input id="equipment-search-input" type="text" oninput="renderEquipmentSearchResults()" placeholder="Szukaj sprzętu (np. wąż, piła, rozdzielacz, latarki)..." class="w-full min-h-[44px] bg-[#141416] border border-zinc-800/90 focus:border-[#d92638] rounded-xl pl-10 pr-20 py-2 text-[16px] sm:text-sm text-white placeholder-zinc-500 outline-none transition">
+                        <button id="equipment-search-clear" type="button" onclick="clearEquipmentSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-semibold text-zinc-300 hover:text-white bg-[#23232a] transition">Wyczyść</button>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button id="eq-filter-all" type="button" onclick="setEquipmentFilterMode('all')" class="min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#d92638] text-white transition">Cały sprzęt</button>
+                        <button id="eq-filter-issues" type="button" onclick="setEquipmentFilterMode('issues')" class="min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#18181c] text-zinc-300 hover:text-white border border-zinc-800 transition">⚠ Tylko usterki / braki</button>
                     </div>
                     <div id="equipment-search-results" class="hidden bg-[#141416] border border-zinc-800/90 rounded-2xl p-3 space-y-2 max-h-60 overflow-y-auto no-scrollbar"></div>
                 </div>
 
-                <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar pb-4 space-y-4">
-                    <div id="vehicles-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-5xl mx-auto"></div>
+                <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar pb-3 space-y-4">
+                    <div id="vehicles-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3.5 max-w-5xl mx-auto"></div>
                     <div id="selected-vehicle-panel" class="hidden max-w-5xl mx-auto space-y-4"></div>
                     <div id="single-compartment-panel" class="hidden max-w-4xl mx-auto space-y-4"></div>
                 </div>
             </section>
 
             <!-- ZAKŁADKA 2: WYDARZENIA -->
-            <section id="tab-events" class="tab-content hidden flex flex-col flex-1 min-h-0 gap-5">
+            <section id="tab-events" class="tab-content hidden flex flex-col flex-1 min-h-0 gap-3.5">
                 <div class="shrink-0 flex items-center justify-between gap-3">
-                    <div>
-                        <h2 class="text-xl sm:text-2xl font-bold text-white">Wydarzenia</h2>
-                        <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">Zabezpieczenia, zbiórki i uroczystości</p>
+                    <div class="min-w-0">
+                        <h2 class="text-lg sm:text-2xl font-bold text-white truncate">Wydarzenia</h2>
+                        <p class="text-xs sm:text-sm text-zinc-400 mt-0.5 truncate">Zabezpieczenia, zbiórki i uroczystości</p>
                     </div>
-                    <button id="btn-new-event" type="button" onclick="openNewEventModal()" class="hidden items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#d92638] hover:bg-[#e53143] text-white transition">
+                    <button id="btn-new-event" type="button" onclick="openNewEventModal()" class="hidden items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold bg-[#d92638] hover:bg-[#e53143] text-white transition shrink-0">
                         <span>+ Nowe</span>
                     </button>
                 </div>
 
-                <div id="events-list" class="flex-1 min-h-0 overflow-y-auto no-scrollbar pb-4 space-y-3 max-w-4xl w-full mx-auto"></div>
+                <div class="shrink-0 max-w-4xl w-full mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="inline-flex items-center gap-1.5 bg-[#141416] border border-zinc-800/90 p-1 rounded-2xl self-start">
+                        <button id="ev-view-upcoming" type="button" onclick="setEventsViewMode('upcoming')" class="min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#d92638] text-white transition">Nadchodzące</button>
+                        <button id="ev-view-archive" type="button" onclick="setEventsViewMode('archive')" class="min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white transition">Archiwum</button>
+                    </div>
+                    <span class="text-[11px] text-zinc-400">Do archiwum trafiają 30 min po rozpoczęciu</span>
+                </div>
+
+                <div id="events-list" class="flex-1 min-h-0 overflow-y-auto no-scrollbar pb-3 space-y-3 max-w-4xl w-full mx-auto"></div>
             </section>
 
-            <!-- ZAKŁADKA 3: CZAT (PROSTY I CZYTELNY, KOLORY OSP) -->
+            <!-- ZAKŁADKA 3: CZAT -->
             <section id="tab-chat" class="tab-content hidden flex flex-col flex-1 min-h-0">
-                <div class="max-w-4xl w-full mx-auto flex flex-col flex-1 min-h-0 gap-2.5">
+                <div class="max-w-4xl w-full mx-auto flex flex-col flex-1 min-h-0 gap-2">
                     <!-- Nagłówek czatu -->
-                    <div class="shrink-0 bg-[#141416] border border-zinc-800/90 rounded-2xl p-3.5 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <div class="w-10 h-10 rounded-xl bg-[#d92638] text-white font-extrabold text-xs flex items-center justify-center shrink-0">
+                    <div class="shrink-0 bg-[#141416] border border-zinc-800/90 rounded-2xl p-3 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-9 h-9 rounded-xl bg-[#d92638] text-white font-extrabold text-xs flex items-center justify-center shrink-0">
                                     OSP
                                 </div>
                                 <div class="min-w-0">
-                                    <h2 class="text-base sm:text-lg font-bold text-white leading-tight truncate">Czat jednostki</h2>
-                                    <p id="chat-channel-meta" class="text-xs text-zinc-400 truncate">Sprawy bieżące jednostki</p>
+                                    <h2 class="text-sm sm:text-lg font-bold text-white leading-tight truncate">Czat jednostki</h2>
+                                    <p id="chat-channel-meta" class="text-[11px] sm:text-xs text-zinc-400 truncate">Sprawy bieżące jednostki</p>
                                 </div>
                             </div>
 
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <button id="chat-sound-btn" type="button" onclick="toggleChatSound()" title="Dźwięki tylko dla czatu" class="px-3 py-2 rounded-xl text-xs font-semibold bg-[#1f1f24] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition">
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button id="chat-sound-btn" type="button" onclick="toggleChatSound()" title="Dźwięki tylko dla czatu" class="min-h-[36px] px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-[#1f1f24] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition">
                                     Dźwięki: WŁ.
                                 </button>
-                                <button id="chat-clear-channel-btn" type="button" onclick="clearCurrentChatChannel()" class="hidden px-3 py-2 rounded-xl text-xs font-semibold bg-[#361418] hover:bg-[#4a1a20] text-[#ff6b78] border border-[#692229] transition">
-                                    Wyczyść kanał
+                                <button id="chat-clear-channel-btn" type="button" onclick="clearCurrentChatChannel()" class="hidden min-h-[36px] px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-[#361418] hover:bg-[#4a1a20] text-[#ff6b78] border border-[#692229] transition">
+                                    Wyczyść
                                 </button>
                             </div>
                         </div>
 
-                        <div id="chat-channels" class="flex items-center gap-2 flex-wrap"></div>
+                        <div id="chat-channels" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+                        <div id="chat-pinned-banner" class="hidden bg-[#221316] border border-[#d92638]/40 rounded-xl px-3 py-2 flex items-start justify-between gap-2.5"></div>
                     </div>
 
                     <!-- Lista wiadomości -->
-                    <div id="chat-messages" class="flex-1 min-h-0 overflow-y-auto border border-zinc-800/80 rounded-2xl p-3.5 sm:p-4 space-y-3"></div>
+                    <div id="chat-messages" class="flex-1 min-h-0 overflow-y-auto border border-zinc-800/80 rounded-2xl p-3 sm:p-4 space-y-3"></div>
 
                     <!-- Panel tworzenia ankiety -->
-                    <div id="chat-poll-creator" class="hidden shrink-0 bg-[#141416] border border-zinc-800/90 rounded-2xl p-4 space-y-3">
+                    <div id="chat-poll-creator" class="hidden shrink-0 bg-[#141416] border border-zinc-800/90 rounded-2xl p-3.5 sm:p-4 space-y-3 max-h-[45dvh] overflow-y-auto no-scrollbar">
                         <div class="flex items-center justify-between">
                             <span class="text-xs font-bold uppercase tracking-wide text-[#e04856]">Nowa ankieta na czacie</span>
-                            <button type="button" onclick="toggleChatPollCreator(false)" class="text-xs font-semibold text-zinc-400 hover:text-white px-2 py-1 rounded-lg bg-[#1f1f24]">Zamknij</button>
+                            <button type="button" onclick="toggleChatPollCreator(false)" class="min-h-[34px] text-xs font-semibold text-zinc-400 hover:text-white px-2.5 py-1 rounded-lg bg-[#1f1f24]">Zamknij</button>
                         </div>
-                        <input id="chat-poll-question" type="text" placeholder="Pytanie, np. Kto będzie na zbiórce w sobotę?" class="w-full bg-[#1b1b1f] border border-zinc-800 focus:border-[#d92638] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none">
+                        <input id="chat-poll-question" type="text" placeholder="Pytanie, np. Kto będzie na zbiórce w sobotę?" class="w-full min-h-[44px] bg-[#1b1b1f] border border-zinc-800 focus:border-[#d92638] rounded-xl px-3.5 py-2.5 text-[16px] sm:text-sm text-white placeholder-zinc-500 outline-none">
                         <div id="chat-poll-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <input type="text" placeholder="Opcja 1 (np. Będę)" class="chat-poll-opt bg-[#1b1b1f] border border-zinc-800 focus:border-[#d92638] rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-500 outline-none">
-                            <input type="text" placeholder="Opcja 2 (np. Nie dam rady)" class="chat-poll-opt bg-[#1b1b1f] border border-zinc-800 focus:border-[#d92638] rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-500 outline-none">
+                            <input type="text" placeholder="Opcja 1 (np. Będę)" class="chat-poll-opt min-h-[42px] bg-[#1b1b1f] border border-zinc-800 focus:border-[#d92638] rounded-xl px-3.5 py-2 text-[16px] sm:text-sm text-white placeholder-zinc-500 outline-none">
+                            <input type="text" placeholder="Opcja 2 (np. Nie dam rady)" class="chat-poll-opt min-h-[42px] bg-[#1b1b1f] border border-zinc-800 focus:border-[#d92638] rounded-xl px-3.5 py-2 text-[16px] sm:text-sm text-white placeholder-zinc-500 outline-none">
                         </div>
-                        <div class="flex items-center justify-between pt-1">
-                            <button type="button" onclick="addChatPollOptionField()" class="text-xs font-semibold text-[#e04856] hover:underline">+ Dodaj kolejną opcję</button>
-                            <button type="button" onclick="createChatPoll()" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#d92638] hover:bg-[#e53143] text-white transition">Opublikuj ankietę</button>
+                        <div class="flex items-center justify-between gap-2 pt-1">
+                            <button type="button" onclick="addChatPollOptionField()" class="min-h-[36px] px-2 text-xs font-semibold text-[#e04856] hover:underline">+ Dodaj opcję</button>
+                            <button type="button" onclick="createChatPoll()" class="min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold bg-[#d92638] hover:bg-[#e53143] text-white transition">Opublikuj ankietę</button>
                         </div>
                     </div>
 
-                    <!-- Dolny pasek wysyłania (proste przyciski z podpisami) -->
-                    <form id="chat-form" onsubmit="sendChatMessage(event)" class="shrink-0 relative bg-[#111114] border-t border-zinc-800/80 rounded-2xl px-2 py-2 space-y-2">
+                    <!-- Dolny pasek wysyłania -->
+                    <form id="chat-form" onsubmit="sendChatMessage(event)" class="shrink-0 relative bg-[#111114] border border-zinc-800/80 rounded-2xl px-2 py-2 space-y-2">
                         <div id="chat-mention-popup" class="hidden absolute bottom-full left-2 right-2 sm:right-auto sm:w-80 mb-2 bg-[#1c1c22] border border-zinc-700/80 rounded-2xl shadow-2xl p-2 max-h-56 overflow-y-auto z-20"></div>
                         <div id="chat-emoji-popup" class="hidden absolute bottom-full left-2 right-2 sm:right-auto sm:w-72 mb-2 bg-[#1c1c22] border border-zinc-700/80 rounded-2xl shadow-2xl p-2.5 max-h-56 overflow-y-auto z-20"></div>
 
@@ -511,24 +494,24 @@
 
                         <div class="flex items-center gap-1.5">
                             <input id="chat-file-input" type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip" class="hidden" onchange="handleChatFileSelect(event)">
-                            <button id="chat-attach-btn" type="button" onclick="document.getElementById('chat-file-input').click()" title="Wyślij zdjęcie lub plik" class="w-10 h-10 rounded-full hover:bg-zinc-800 text-[#e04856] flex items-center justify-center transition shrink-0 disabled:opacity-40">
+                            <button id="chat-attach-btn" type="button" onclick="document.getElementById('chat-file-input').click()" title="Wyślij zdjęcie lub plik" aria-label="Wyślij zdjęcie lub plik" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full hover:bg-zinc-800 text-[#e04856] flex items-center justify-center transition shrink-0 disabled:opacity-40">
                                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                 </svg>
                             </button>
-                            <button id="chat-poll-btn" type="button" onclick="toggleChatPollCreator()" title="Utwórz ankietę" class="w-9 h-10 rounded-full hover:bg-zinc-800 text-zinc-300 flex items-center justify-center text-base transition shrink-0 disabled:opacity-40">
+                            <button id="chat-poll-btn" type="button" onclick="toggleChatPollCreator()" title="Utwórz ankietę" aria-label="Utwórz ankietę" class="w-10 h-10 rounded-full hover:bg-zinc-800 text-zinc-300 flex items-center justify-center text-base transition shrink-0 disabled:opacity-40">
                                 📊
                             </button>
-                            <div class="flex-1 flex items-center bg-[#232329] rounded-full px-3.5 min-w-0">
-                                <input id="chat-input" type="text" oninput="handleChatInputChange()" placeholder="Aa" class="flex-1 bg-transparent focus:outline-none py-2.5 text-sm text-white placeholder-zinc-400 min-w-0">
-                                <button id="chat-mention-btn" type="button" onclick="insertMentionTrigger()" title="Oznacz osobę" class="w-8 h-8 rounded-full hover:bg-zinc-700/70 text-zinc-300 text-sm font-bold flex items-center justify-center transition shrink-0 disabled:opacity-40">
+                            <div class="flex-1 flex items-center bg-[#232329] rounded-full pl-3.5 pr-1 min-w-0">
+                                <input id="chat-input" type="text" oninput="handleChatInputChange()" placeholder="Aa" class="flex-1 bg-transparent focus:outline-none py-2.5 text-[16px] sm:text-sm text-white placeholder-zinc-400 min-w-0">
+                                <button id="chat-mention-btn" type="button" onclick="insertMentionTrigger()" title="Oznacz osobę" aria-label="Oznacz osobę" class="w-9 h-9 rounded-full hover:bg-zinc-700/70 text-zinc-300 text-sm font-bold flex items-center justify-center transition shrink-0 disabled:opacity-40">
                                     @
                                 </button>
-                                <button id="chat-emoji-btn" type="button" onclick="toggleChatEmojiPicker()" title="Emotki" class="w-8 h-8 rounded-full hover:bg-zinc-700/70 text-base flex items-center justify-center transition shrink-0 disabled:opacity-40">
+                                <button id="chat-emoji-btn" type="button" onclick="toggleChatEmojiPicker()" title="Emotki" aria-label="Emotki" class="w-9 h-9 rounded-full hover:bg-zinc-700/70 text-base flex items-center justify-center transition shrink-0 disabled:opacity-40">
                                     😀
                                 </button>
                             </div>
-                            <button id="chat-send-btn" type="submit" title="Wyślij" class="w-10 h-10 rounded-full bg-[#d92638] hover:bg-[#e53143] active:scale-95 disabled:opacity-40 text-white flex items-center justify-center transition shrink-0">
+                            <button id="chat-send-btn" type="submit" title="Wyślij" aria-label="Wyślij wiadomość" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#d92638] hover:bg-[#e53143] active:scale-95 disabled:opacity-40 text-white flex items-center justify-center transition shrink-0">
                                 <svg class="w-4 h-4 translate-x-[1px]" fill="currentColor" viewBox="0 0 24 24">
                                     <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
                                 </svg>
@@ -540,89 +523,94 @@
 
             <!-- ZAKŁADKA 4: KADRA -->
             <section id="tab-roster" class="tab-content hidden flex flex-col flex-1 min-h-0">
-                <div class="max-w-5xl w-full mx-auto flex flex-col flex-1 min-h-0 gap-4">
-                    <div class="shrink-0 space-y-4">
-                        <div class="flex items-center justify-between gap-3">
-                            <div>
-                                <h2 class="text-xl sm:text-2xl font-bold text-white">Kadra jednostki</h2>
-                                <p id="roster-subtitle" class="text-xs sm:text-sm text-zinc-400 mt-0.5">Druhowie, JOT, MDP i Zarząd</p>
+                <div class="max-w-5xl w-full mx-auto flex flex-col flex-1 min-h-0 gap-3.5">
+                    <div class="shrink-0 space-y-3">
+                        <div class="flex items-center justify-between gap-2.5 flex-wrap">
+                            <div class="min-w-0">
+                                <h2 class="text-lg sm:text-2xl font-bold text-white truncate">Kadra jednostki</h2>
+                                <p id="roster-subtitle" class="text-xs sm:text-sm text-zinc-400 mt-0.5 truncate">Druhowie, JOT, MDP i Zarząd</p>
                             </div>
-                            <button id="btn-add-member" type="button" onclick="openAddMemberModal()" class="hidden items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#d92638] hover:bg-[#e53143] text-white transition">
-                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-                                </svg>
-                                <span>+ Dodaj</span>
-                            </button>
+                            <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                                <button type="button" onclick="exportBackupJson()" class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#18181c] hover:bg-[#222228] text-zinc-200 border border-zinc-800 transition">Eksport JSON</button>
+                                <button type="button" onclick="triggerImportBackupJson()" class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#18181c] hover:bg-[#222228] text-zinc-200 border border-zinc-800 transition">Import JSON</button>
+                                <input id="backup-json-input" type="file" accept=".json,application/json" class="hidden" onchange="handleImportBackupJson(event)">
+                                <button id="btn-add-member" type="button" onclick="openAddMemberModal()" class="hidden items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#d92638] hover:bg-[#e53143] text-white transition">
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                                    </svg>
+                                    <span>+ Dodaj</span>
+                                </button>
+                            </div>
                         </div>
 
-                        <div class="bg-[#141416] border border-zinc-800/80 rounded-2xl p-3.5 sm:p-4 space-y-3">
+                        <div class="bg-[#141416] border border-zinc-800/80 rounded-2xl p-3 sm:p-4 space-y-3">
                             <div class="relative">
-                                <svg class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <svg class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
                                 </svg>
-                                <input id="roster-search" type="text" oninput="renderRoster()" placeholder="Szukaj druha, funkcji lub roli..." class="w-full bg-[#1b1b1f] border border-zinc-800 focus:border-[#d92638] rounded-xl pl-10 pr-3.5 py-2 text-xs sm:text-sm text-white placeholder-zinc-500 outline-none transition">
+                                <input id="roster-search" type="text" oninput="renderRoster()" placeholder="Szukaj druha, funkcji lub roli..." class="w-full min-h-[44px] bg-[#1b1b1f] border border-zinc-800 focus:border-[#d92638] rounded-xl pl-10 pr-3.5 py-2 text-[16px] sm:text-sm text-white placeholder-zinc-500 outline-none transition">
                             </div>
 
-                            <div id="roster-filter-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                                <button type="button" data-rfilter="all" onclick="setRosterFilter('all')" class="roster-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-[#d92638] text-white transition whitespace-nowrap">Wszyscy</button>
-                                <button type="button" data-rfilter="druh" onclick="setRosterFilter('druh')" class="roster-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-[#1f1f24] text-zinc-300 hover:bg-zinc-800 transition whitespace-nowrap">Druhowie</button>
-                                <button type="button" data-rfilter="jot" onclick="setRosterFilter('jot')" class="roster-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-[#1f1f24] text-zinc-300 hover:bg-zinc-800 transition whitespace-nowrap">JOT</button>
-                                <button type="button" data-rfilter="mdp" onclick="setRosterFilter('mdp')" class="roster-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-[#1f1f24] text-zinc-300 hover:bg-zinc-800 transition whitespace-nowrap">MDP</button>
-                                <button type="button" data-rfilter="zarzad" onclick="setRosterFilter('zarzad')" class="roster-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-[#1f1f24] text-zinc-300 hover:bg-zinc-800 transition whitespace-nowrap">Zarząd</button>
+                            <div id="roster-filter-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                                <button type="button" data-rfilter="all" onclick="setRosterFilter('all')" class="roster-chip min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#d92638] text-white transition whitespace-nowrap shrink-0">Wszyscy</button>
+                                <button type="button" data-rfilter="druh" onclick="setRosterFilter('druh')" class="roster-chip min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1f1f24] text-zinc-300 hover:bg-zinc-800 transition whitespace-nowrap shrink-0">Druhowie</button>
+                                <button type="button" data-rfilter="jot" onclick="setRosterFilter('jot')" class="roster-chip min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1f1f24] text-zinc-300 hover:bg-zinc-800 transition whitespace-nowrap shrink-0">JOT</button>
+                                <button type="button" data-rfilter="mdp" onclick="setRosterFilter('mdp')" class="roster-chip min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1f1f24] text-zinc-300 hover:bg-zinc-800 transition whitespace-nowrap shrink-0">MDP</button>
+                                <button type="button" data-rfilter="zarzad" onclick="setRosterFilter('zarzad')" class="roster-chip min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1f1f24] text-zinc-300 hover:bg-zinc-800 transition whitespace-nowrap shrink-0">Zarząd</button>
                             </div>
 
                             <div id="roster-bulk-bar" class="hidden pt-2 border-t border-zinc-800/80 items-center justify-between gap-2 flex-wrap">
                                 <span class="text-[11px] text-zinc-400">Szybkie akcje dla widocznych osób:</span>
                                 <div class="flex items-center gap-1.5">
-                                    <button type="button" onclick="bulkSetJot(true)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#3b210b] hover:bg-[#4e2b0e] text-[#f59e0b] transition">+ JOT wszystkim</button>
-                                    <button type="button" onclick="bulkSetJot(false)" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#1f1f24] hover:bg-zinc-800 text-zinc-300 transition">Zdejmij JOT</button>
+                                    <button type="button" onclick="bulkSetJot(true)" class="min-h-[34px] px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#3b210b] hover:bg-[#4e2b0e] text-[#f59e0b] transition">+ JOT wszystkim</button>
+                                    <button type="button" onclick="bulkSetJot(false)" class="min-h-[34px] px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#1f1f24] hover:bg-zinc-800 text-zinc-300 transition">Zdejmij JOT</button>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div id="roster-reset-requests-panel" class="hidden shrink-0 bg-amber-500/10 border border-amber-500/40 rounded-2xl p-3.5 sm:p-4 space-y-2.5"></div>
 
-                    <div id="roster-list" class="flex-1 min-h-0 overflow-y-auto no-scrollbar pb-4 space-y-1.5"></div>
+                    <div id="roster-list" class="flex-1 min-h-0 overflow-y-auto no-scrollbar pb-3 space-y-2"></div>
                 </div>
             </section>
         </main>
 
-        <nav class="fixed bottom-0 inset-x-0 z-30 bg-[#0b0b0d]/95 backdrop-blur-md border-t border-zinc-900">
-            <div class="max-w-[1440px] mx-auto px-2 sm:px-6 h-16 flex items-center justify-around gap-1">
-                <button type="button" data-tab="vehicles" onclick="switchTab('vehicles')" class="nav-tab flex flex-col items-center justify-center py-1.5 px-4 rounded-xl text-[#e04856] bg-[#261114] transition">
-                    <svg class="w-4 h-4 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <nav class="bottom-nav shrink-0 z-30 bg-[#0b0b0d]/95 backdrop-blur-md border-t border-zinc-900">
+            <div class="max-w-[1440px] mx-auto px-1.5 sm:px-6 min-h-[60px] py-1 flex items-center justify-around gap-1">
+                <button type="button" data-tab="vehicles" onclick="switchTab('vehicles')" class="nav-tab flex flex-col items-center justify-center py-1.5 px-2 sm:px-4 rounded-xl text-[#e04856] bg-[#261114] transition">
+                    <svg class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" />
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1" />
                     </svg>
                     <span class="text-[11px] font-semibold">Wozy</span>
                 </button>
 
-                <button type="button" data-tab="events" onclick="switchTab('events')" class="nav-tab flex flex-col items-center justify-center py-1.5 px-4 rounded-xl text-zinc-400 hover:text-zinc-200 transition">
-                    <span class="relative inline-flex mb-1">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <button type="button" data-tab="events" onclick="switchTab('events')" class="nav-tab flex flex-col items-center justify-center py-1.5 px-2 sm:px-4 rounded-xl text-zinc-400 hover:text-zinc-200 transition">
+                    <span class="relative inline-flex mb-0.5">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
-                        <span id="nav-events-badge" class="hidden absolute -top-2 -right-3 min-w-[16px] h-4 px-1 rounded-full bg-[#d92638] text-white text-[9px] font-extrabold flex items-center justify-center shadow-sm">0</span>
+                        <span id="nav-events-badge" class="hidden absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[#d92638] text-white text-[9px] font-extrabold flex items-center justify-center shadow-sm">0</span>
                     </span>
                     <span class="text-[11px] font-medium">Wydarzenia</span>
                 </button>
 
-                <button type="button" data-tab="chat" onclick="switchTab('chat')" class="nav-tab flex flex-col items-center justify-center py-1.5 px-4 rounded-xl text-zinc-400 hover:text-zinc-200 transition">
-                    <span class="relative inline-flex mb-1">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <button type="button" data-tab="chat" onclick="switchTab('chat')" class="nav-tab flex flex-col items-center justify-center py-1.5 px-2 sm:px-4 rounded-xl text-zinc-400 hover:text-zinc-200 transition">
+                    <span class="relative inline-flex mb-0.5">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                         </svg>
-                        <span id="nav-chat-badge" class="hidden absolute -top-2 -right-3 min-w-[16px] h-4 px-1 rounded-full bg-[#d92638] text-white text-[9px] font-extrabold flex items-center justify-center shadow-sm">0</span>
+                        <span id="nav-chat-badge" class="hidden absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[#d92638] text-white text-[9px] font-extrabold flex items-center justify-center shadow-sm">0</span>
                     </span>
                     <span class="text-[11px] font-medium">Czat</span>
                 </button>
 
-                <button type="button" data-tab="roster" onclick="switchTab('roster')" class="nav-tab flex flex-col items-center justify-center py-1.5 px-4 rounded-xl text-zinc-400 hover:text-zinc-200 transition">
-                    <span class="relative inline-flex mb-1">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <button type="button" data-tab="roster" onclick="switchTab('roster')" class="nav-tab flex flex-col items-center justify-center py-1.5 px-2 sm:px-4 rounded-xl text-zinc-400 hover:text-zinc-200 transition">
+                    <span class="relative inline-flex mb-0.5">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                         </svg>
-                        <span id="nav-roster-badge" class="hidden absolute -top-2 -right-3 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-zinc-950 text-[9px] font-extrabold flex items-center justify-center shadow-sm">0</span>
+                        <span id="nav-roster-badge" class="hidden absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-zinc-950 text-[9px] font-extrabold flex items-center justify-center shadow-sm">0</span>
                     </span>
                     <span class="text-[11px] font-medium">Kadra</span>
                 </button>
@@ -631,104 +619,104 @@
     </div>
 
     <!-- MODAL: NOWA SKRYTKA / OPIS SKRYTKI -->
-    <div id="new-comp-modal" class="hidden fixed inset-0 z-50 bg-black/75 modal-backdrop flex items-center justify-center p-4">
-        <div class="bg-[#141416] border border-zinc-800 rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl">
+    <div id="new-comp-modal" class="hidden fixed inset-0 z-50 bg-black/75 modal-backdrop flex items-center justify-center p-4 overflow-y-auto" style="padding-top: calc(1rem + env(safe-area-inset-top)); padding-bottom: calc(1rem + env(safe-area-inset-bottom));">
+        <div class="bg-[#141416] border border-zinc-800 rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl my-auto">
             <div class="flex items-center justify-between">
                 <h3 class="text-lg font-bold text-white">Panel wozów — nazwa skrytki</h3>
-                <button type="button" onclick="closeModal('new-comp-modal')" class="text-zinc-400 hover:text-white text-xs font-semibold">Zamknij</button>
+                <button type="button" onclick="closeModal('new-comp-modal')" class="min-h-[36px] px-2 text-zinc-400 hover:text-white text-xs font-semibold">Zamknij</button>
             </div>
             <div class="space-y-3">
                 <div>
                     <label class="block text-xs font-semibold text-zinc-300 mb-1">Nazwa skrytki / kufra</label>
-                    <input id="comp-name-input" type="text" placeholder="np. Armatura wodna i węże" class="w-full bg-[#0d0d10] border border-zinc-700 focus:border-[#d92638] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                    <input id="comp-name-input" type="text" placeholder="np. Armatura wodna i węże" class="w-full min-h-[44px] bg-[#0d0d10] border border-zinc-700 focus:border-[#d92638] rounded-xl px-3.5 py-2.5 text-[16px] sm:text-sm text-white outline-none">
                 </div>
             </div>
             <div class="flex justify-end gap-2 pt-2">
-                <button type="button" onclick="closeModal('new-comp-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-800 text-zinc-300 hover:bg-zinc-700">Anuluj</button>
-                <button type="button" onclick="saveCompartment()" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#d92638] hover:bg-[#e53143] text-white">Zapisz</button>
+                <button type="button" onclick="closeModal('new-comp-modal')" class="min-h-[42px] px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-800 text-zinc-300 hover:bg-zinc-700">Anuluj</button>
+                <button type="button" onclick="saveCompartment()" class="min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-[#d92638] hover:bg-[#e53143] text-white">Zapisz</button>
             </div>
         </div>
     </div>
 
     <!-- MODAL: NOWE WYDARZENIE -->
-    <div id="new-event-modal" class="hidden fixed inset-0 z-50 bg-black/75 modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
+    <div id="new-event-modal" class="hidden fixed inset-0 z-50 bg-black/75 modal-backdrop flex items-center justify-center p-4 overflow-y-auto" style="padding-top: calc(1rem + env(safe-area-inset-top)); padding-bottom: calc(1rem + env(safe-area-inset-bottom));">
         <div class="bg-[#141416] border border-zinc-800 rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl my-auto">
             <div class="flex items-center justify-between">
                 <h3 class="text-lg font-bold text-white">Nowe wydarzenie</h3>
-                <button type="button" onclick="closeModal('new-event-modal')" class="text-zinc-400 hover:text-white text-xs font-semibold">Zamknij</button>
+                <button type="button" onclick="closeModal('new-event-modal')" class="min-h-[36px] px-2 text-zinc-400 hover:text-white text-xs font-semibold">Zamknij</button>
             </div>
             <div class="space-y-3">
                 <div>
                     <label class="block text-xs font-semibold text-zinc-300 mb-1">Tytuł wydarzenia</label>
-                    <input id="ev-title" type="text" placeholder="np. Zbiórka szkoleniowa MDP" class="w-full bg-[#0d0d10] border border-zinc-700 focus:border-[#d92638] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                    <input id="ev-title" type="text" placeholder="np. Zbiórka szkoleniowa MDP" class="w-full min-h-[44px] bg-[#0d0d10] border border-zinc-700 focus:border-[#d92638] rounded-xl px-3.5 py-2.5 text-[16px] sm:text-sm text-white outline-none">
                 </div>
                 <div class="grid grid-cols-2 gap-2.5">
                     <div>
                         <label class="block text-xs font-semibold text-zinc-300 mb-1">Data</label>
-                        <input id="ev-date" type="date" class="w-full bg-[#0d0d10] border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                        <input id="ev-date" type="date" class="w-full min-h-[44px] bg-[#0d0d10] border border-zinc-700 rounded-xl px-3 py-2.5 text-[16px] sm:text-sm text-white outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-zinc-300 mb-1">Godzina</label>
-                        <input id="ev-time" type="time" value="17:30" class="w-full bg-[#0d0d10] border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                        <input id="ev-time" type="time" value="17:30" class="w-full min-h-[44px] bg-[#0d0d10] border border-zinc-700 rounded-xl px-3 py-2.5 text-[16px] sm:text-sm text-white outline-none">
                     </div>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-zinc-300 mb-1">Miejsce</label>
-                    <input id="ev-location" type="text" value="Remiza OSP Sokołowice" class="w-full bg-[#0d0d10] border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                    <input id="ev-location" type="text" value="Remiza OSP Sokołowice" class="w-full min-h-[44px] bg-[#0d0d10] border border-zinc-700 rounded-xl px-3.5 py-2.5 text-[16px] sm:text-sm text-white outline-none">
                 </div>
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
                         <label class="text-xs font-semibold text-zinc-300">Dla kogo</label>
-                        <button type="button" onclick="toggleAllEventGroups()" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-[#261114] text-[#e04856] hover:bg-[#34161a] transition">
+                        <button type="button" onclick="toggleAllEventGroups()" class="min-h-[32px] text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#261114] text-[#e04856] hover:bg-[#34161a] transition">
                             Wszyscy
                         </button>
                     </div>
                     <div class="grid grid-cols-2 gap-2 text-xs">
-                        <label class="flex items-center gap-2 bg-[#0d0d10] border border-zinc-800 rounded-xl p-2.5 cursor-pointer">
-                            <input type="checkbox" class="ev-group-cb accent-[#d92638]" value="druh" checked>
+                        <label class="flex items-center gap-2 min-h-[42px] bg-[#0d0d10] border border-zinc-800 rounded-xl p-2.5 cursor-pointer">
+                            <input type="checkbox" class="ev-group-cb accent-[#d92638] w-4 h-4" value="druh" checked>
                             <span>Druhowie</span>
                         </label>
-                        <label class="flex items-center gap-2 bg-[#0d0d10] border border-zinc-800 rounded-xl p-2.5 cursor-pointer">
-                            <input type="checkbox" class="ev-group-cb accent-[#d92638]" value="jot">
+                        <label class="flex items-center gap-2 min-h-[42px] bg-[#0d0d10] border border-zinc-800 rounded-xl p-2.5 cursor-pointer">
+                            <input type="checkbox" class="ev-group-cb accent-[#d92638] w-4 h-4" value="jot">
                             <span>JOT</span>
                         </label>
-                        <label class="flex items-center gap-2 bg-[#0d0d10] border border-zinc-800 rounded-xl p-2.5 cursor-pointer">
-                            <input type="checkbox" class="ev-group-cb accent-[#d92638]" value="mdp">
+                        <label class="flex items-center gap-2 min-h-[42px] bg-[#0d0d10] border border-zinc-800 rounded-xl p-2.5 cursor-pointer">
+                            <input type="checkbox" class="ev-group-cb accent-[#d92638] w-4 h-4" value="mdp">
                             <span>MDP</span>
                         </label>
-                        <label class="flex items-center gap-2 bg-[#0d0d10] border border-zinc-800 rounded-xl p-2.5 cursor-pointer">
-                            <input type="checkbox" class="ev-group-cb accent-[#d92638]" value="zarzad">
+                        <label class="flex items-center gap-2 min-h-[42px] bg-[#0d0d10] border border-zinc-800 rounded-xl p-2.5 cursor-pointer">
+                            <input type="checkbox" class="ev-group-cb accent-[#d92638] w-4 h-4" value="zarzad">
                             <span>Zarząd</span>
                         </label>
                     </div>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-zinc-300 mb-1">Opis</label>
-                    <textarea id="ev-desc" rows="2" placeholder="Dodatkowe informacje..." class="w-full bg-[#0d0d10] border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"></textarea>
+                    <textarea id="ev-desc" rows="2" placeholder="Dodatkowe informacje..." class="w-full bg-[#0d0d10] border border-zinc-700 rounded-xl px-3.5 py-2.5 text-[16px] sm:text-sm text-white outline-none"></textarea>
                 </div>
             </div>
             <div class="flex justify-end gap-2 pt-2">
-                <button type="button" onclick="closeModal('new-event-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-800 text-zinc-300 hover:bg-zinc-700">Anuluj</button>
-                <button type="button" onclick="saveEvent()" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#d92638] hover:bg-[#e53143] text-white">Utwórz</button>
+                <button type="button" onclick="closeModal('new-event-modal')" class="min-h-[42px] px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-800 text-zinc-300 hover:bg-zinc-700">Anuluj</button>
+                <button type="button" onclick="saveEvent()" class="min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-[#d92638] hover:bg-[#e53143] text-white">Utwórz</button>
             </div>
         </div>
     </div>
 
     <!-- MODAL: NOWY CZŁONEK KADRY -->
-    <div id="new-member-modal" class="hidden fixed inset-0 z-50 bg-black/75 modal-backdrop flex items-center justify-center p-4">
-        <div class="bg-[#141416] border border-zinc-800 rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl">
+    <div id="new-member-modal" class="hidden fixed inset-0 z-50 bg-black/75 modal-backdrop flex items-center justify-center p-4 overflow-y-auto" style="padding-top: calc(1rem + env(safe-area-inset-top)); padding-bottom: calc(1rem + env(safe-area-inset-bottom));">
+        <div class="bg-[#141416] border border-zinc-800 rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl my-auto">
             <div class="flex items-center justify-between">
                 <h3 class="text-lg font-bold text-white">Dodaj osobę do kadry</h3>
-                <button type="button" onclick="closeModal('new-member-modal')" class="text-zinc-400 hover:text-white text-xs font-semibold">Zamknij</button>
+                <button type="button" onclick="closeModal('new-member-modal')" class="min-h-[36px] px-2 text-zinc-400 hover:text-white text-xs font-semibold">Zamknij</button>
             </div>
             <div class="space-y-3">
                 <div>
                     <label class="block text-xs font-semibold text-zinc-300 mb-1">Imię i nazwisko</label>
-                    <input id="mem-name" type="text" placeholder="np. Michał Kowalski" class="w-full bg-[#0d0d10] border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                    <input id="mem-name" type="text" placeholder="np. Michał Kowalski" class="w-full min-h-[44px] bg-[#0d0d10] border border-zinc-700 rounded-xl px-3.5 py-2.5 text-[16px] sm:text-sm text-white outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-zinc-300 mb-1">Rola</label>
-                    <select id="mem-role" onchange="handleNewMemberRoleChange()" class="w-full bg-[#0d0d10] border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                    <select id="mem-role" onchange="handleNewMemberRoleChange()" class="w-full min-h-[44px] bg-[#0d0d10] border border-zinc-700 rounded-xl px-3.5 py-2.5 text-[16px] sm:text-sm text-white outline-none">
                         <option value="druh">DRUH</option>
                         <option value="mdp">MDP</option>
                         <option value="zarzad">ZARZĄD</option>
@@ -736,7 +724,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-zinc-300 mb-1">Funkcja / opis roli</label>
-                    <select id="mem-zarzad-func" class="hidden w-full bg-[#0d0d10] border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                    <select id="mem-zarzad-func" class="hidden w-full min-h-[44px] bg-[#0d0d10] border border-zinc-700 rounded-xl px-3.5 py-2.5 text-[16px] sm:text-sm text-white outline-none">
                         <option value="Prezes">Prezes</option>
                         <option value="Wiceprezes">Wiceprezes</option>
                         <option value="Naczelnik">Naczelnik</option>
@@ -745,38 +733,38 @@
                         <option value="Sekretarz">Sekretarz</option>
                         <option value="Gospodarz">Gospodarz</option>
                     </select>
-                    <div id="mem-fixed-func" class="w-full bg-[#151519] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-zinc-300">Druh</div>
+                    <div id="mem-fixed-func" class="w-full min-h-[44px] bg-[#151519] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-zinc-300 flex items-center">Druh</div>
                 </div>
-                <label class="flex items-center gap-2 bg-[#0d0d10] border border-zinc-800 rounded-xl p-3 text-xs cursor-pointer">
-                    <input id="mem-jot" type="checkbox" class="accent-[#d92638]">
+                <label class="flex items-center gap-2.5 min-h-[44px] bg-[#0d0d10] border border-zinc-800 rounded-xl p-3 text-xs cursor-pointer">
+                    <input id="mem-jot" type="checkbox" class="accent-[#d92638] w-4 h-4">
                     <span>JOT</span>
                 </label>
             </div>
             <div class="flex justify-end gap-2 pt-2">
-                <button type="button" onclick="closeModal('new-member-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-800 text-zinc-300 hover:bg-zinc-700">Anuluj</button>
-                <button type="button" onclick="saveMember()" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#d92638] hover:bg-[#e53143] text-white">Dodaj</button>
+                <button type="button" onclick="closeModal('new-member-modal')" class="min-h-[42px] px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-800 text-zinc-300 hover:bg-zinc-700">Anuluj</button>
+                <button type="button" onclick="saveMember()" class="min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-[#d92638] hover:bg-[#e53143] text-white">Dodaj</button>
             </div>
         </div>
     </div>
 
     <!-- MODAL: NIE PAMIĘTAM HASŁA -->
-    <div id="forgot-password-modal" class="hidden fixed inset-0 z-50 bg-black/75 modal-backdrop flex items-center justify-center p-4">
-        <div class="bg-[#141416] border border-zinc-800 rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl">
+    <div id="forgot-password-modal" class="hidden fixed inset-0 z-50 bg-black/75 modal-backdrop flex items-center justify-center p-4 overflow-y-auto" style="padding-top: calc(1rem + env(safe-area-inset-top)); padding-bottom: calc(1rem + env(safe-area-inset-bottom));">
+        <div class="bg-[#141416] border border-zinc-800 rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl my-auto">
             <div class="flex items-center justify-between">
                 <h3 class="text-lg font-bold text-white">Nie pamiętam hasła</h3>
-                <button type="button" onclick="closeModal('forgot-password-modal')" class="text-zinc-400 hover:text-white text-xs font-semibold">Zamknij</button>
+                <button type="button" onclick="closeModal('forgot-password-modal')" class="min-h-[36px] px-2 text-zinc-400 hover:text-white text-xs font-semibold">Zamknij</button>
             </div>
             <p class="text-xs text-zinc-400 leading-relaxed">
                 Wpisz swoje imię i nazwisko. Wyślemy zgłoszenie do <span class="text-zinc-200 font-semibold">Admina / Zarządu</span>, aby zresetował Twoje hasło w panelu <span class="text-zinc-200 font-semibold">Kadra</span>.
             </p>
             <div class="space-y-2">
                 <label for="forgot-fullname" class="block text-xs font-semibold text-zinc-300">Imię i nazwisko</label>
-                <input id="forgot-fullname" type="text" placeholder="np. Jan Kowalski" class="w-full bg-[#0d0d10] border border-zinc-700 focus:border-[#d92638] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                <input id="forgot-fullname" type="text" placeholder="np. Jan Kowalski" class="w-full min-h-[44px] bg-[#0d0d10] border border-zinc-700 focus:border-[#d92638] rounded-xl px-3.5 py-2.5 text-[16px] sm:text-sm text-white outline-none">
                 <p id="forgot-feedback" class="hidden text-xs font-medium pt-0.5"></p>
             </div>
             <div class="flex justify-end gap-2 pt-1">
-                <button type="button" onclick="closeModal('forgot-password-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-800 text-zinc-300 hover:bg-zinc-700">Zamknij</button>
-                <button type="button" onclick="submitForgotPasswordRequest()" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#d92638] hover:bg-[#e53143] text-white">Wyślij prośbę o reset</button>
+                <button type="button" onclick="closeModal('forgot-password-modal')" class="min-h-[42px] px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-800 text-zinc-300 hover:bg-zinc-700">Zamknij</button>
+                <button type="button" onclick="submitForgotPasswordRequest()" class="min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-[#d92638] hover:bg-[#e53143] text-white">Wyślij prośbę o reset</button>
             </div>
         </div>
     </div>
@@ -986,6 +974,7 @@
             { id: 4, channel: 'mdp', authorId: 'kacper', text: 'Zbiórka MDP w sobotę o 16:00 w garażu.', time: '14:20' }
         ];
 
+        let pinnedChatByChannel = {};
         let currentUser = null;
         let previewAsDruh = false;
         let selectedLoginUserId = 'karol';
@@ -999,6 +988,8 @@
         let chatSoundsEnabled = true;
         let chatAudioCtx = null;
         let rosterFilter = 'all';
+        let eventsViewMode = 'upcoming';
+        let equipmentFilterMode = 'all';
         let chatSeenByUser = {};
         let eventsSeenByUser = {};
         let savedAuthState = {
@@ -1024,6 +1015,7 @@
                     vehicles,
                     events,
                     chatMessages,
+                    pinnedChatByChannel,
                     chatSeenByUser,
                     eventsSeenByUser,
                     chatSoundsEnabled,
@@ -1047,10 +1039,19 @@
                     parsed.vehicles.forEach(v => vehicles.push(v));
                 }
                 if (Array.isArray(parsed.events)) {
-                    events = parsed.events;
+                    events = parsed.events.map(ev => {
+                        const cleanResp = {};
+                        Object.entries(ev.responses || {}).forEach(([uid, status]) => {
+                            if (status === 'yes' || status === 'maybe') cleanResp[uid] = status;
+                        });
+                        return { ...ev, responses: cleanResp };
+                    });
                 }
                 if (Array.isArray(parsed.chatMessages)) {
                     chatMessages = parsed.chatMessages;
+                }
+                if (parsed.pinnedChatByChannel && typeof parsed.pinnedChatByChannel === 'object') {
+                    pinnedChatByChannel = parsed.pinnedChatByChannel;
                 }
                 if (parsed.chatSeenByUser && typeof parsed.chatSeenByUser === 'object') {
                     chatSeenByUser = parsed.chatSeenByUser;
@@ -1069,6 +1070,72 @@
                     };
                 }
             } catch (e) {}
+        }
+
+        function exportBackupJson() {
+            const snapshot = {
+                app: 'OSP Sokołowice',
+                exportedAt: new Date().toISOString(),
+                users,
+                vehicles,
+                events,
+                chatMessages,
+                pinnedChatByChannel,
+                chatSeenByUser,
+                eventsSeenByUser
+            };
+            const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const datePart = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `osp-sokolowice-kopia-${datePart}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Pobrano kopię zapasową JSON.');
+        }
+
+        function triggerImportBackupJson() {
+            document.getElementById('backup-json-input')?.click();
+        }
+
+        function handleImportBackupJson(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(String(reader.result || ''));
+                    if (!parsed || !Array.isArray(parsed.users) || !Array.isArray(parsed.vehicles)) {
+                        showToast('Nieprawidłowy plik kopii zapasowej JSON.');
+                        return;
+                    }
+                    users.length = 0;
+                    parsed.users.forEach(u => users.push(u));
+                    vehicles.length = 0;
+                    parsed.vehicles.forEach(v => vehicles.push(v));
+                    if (Array.isArray(parsed.events)) events = parsed.events;
+                    if (Array.isArray(parsed.chatMessages)) chatMessages = parsed.chatMessages;
+                    if (parsed.pinnedChatByChannel && typeof parsed.pinnedChatByChannel === 'object') {
+                        pinnedChatByChannel = parsed.pinnedChatByChannel;
+                    }
+                    if (parsed.chatSeenByUser && typeof parsed.chatSeenByUser === 'object') {
+                        chatSeenByUser = parsed.chatSeenByUser;
+                    }
+                    if (parsed.eventsSeenByUser && typeof parsed.eventsSeenByUser === 'object') {
+                        eventsSeenByUser = parsed.eventsSeenByUser;
+                    }
+                    persistStateToStorage();
+                    refreshAppUI();
+                    showToast('Przywrócono dane z kopii zapasowej JSON.');
+                } catch (err) {
+                    showToast('Błąd podczas odczytu pliku JSON.');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
         }
 
         function defaultFunctionForRole(role, currentFunc = '') {
@@ -1154,6 +1221,65 @@
         function syncAccessibilityMode() {
             const enable = Boolean(currentUser && currentUser.hasAPlus);
             document.body.classList.toggle('a-plus-mode', enable);
+            const btn = document.getElementById('btn-header-aplus');
+            if (btn) {
+                btn.className = enable
+                    ? 'flex items-center justify-center min-w-[38px] min-h-[38px] px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-zinc-950 border border-emerald-400 transition'
+                    : 'flex items-center justify-center min-w-[38px] min-h-[38px] px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#18181c] hover:bg-[#222228] text-zinc-200 border border-zinc-800 transition';
+            }
+        }
+
+        function toggleMyAPlusMode() {
+            if (!currentUser) return;
+            currentUser.hasAPlus = !currentUser.hasAPlus;
+            const u = users.find(x => x.id === currentUser.id);
+            if (u) u.hasAPlus = currentUser.hasAPlus;
+            syncAccessibilityMode();
+            persistStateToStorage();
+            showToast(currentUser.hasAPlus ? 'Włączono większy tekst (tryb A+).' : 'Przywrócono standardowy rozmiar tekstu.');
+        }
+
+        function getEventDateTimeMs(ev) {
+            if (!ev || !ev.date) return Infinity;
+            const timeStr = (ev.time && /^\d{2}:\d{2}$/.test(ev.time)) ? ev.time : '00:00';
+            const dt = new Date(`${ev.date}T${timeStr}:00`);
+            return isNaN(dt.getTime()) ? Infinity : dt.getTime();
+        }
+
+        function isEventArchived(ev) {
+            const eventMs = getEventDateTimeMs(ev);
+            if (!isFinite(eventMs)) return false;
+            return Date.now() > (eventMs + 30 * 60 * 1000);
+        }
+
+        function setEventsViewMode(mode) {
+            eventsViewMode = mode === 'archive' ? 'archive' : 'upcoming';
+            const upBtn = document.getElementById('ev-view-upcoming');
+            const arBtn = document.getElementById('ev-view-archive');
+            if (upBtn && arBtn) {
+                upBtn.className = eventsViewMode === 'upcoming'
+                    ? 'min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#d92638] text-white transition'
+                    : 'min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white transition';
+                arBtn.className = eventsViewMode === 'archive'
+                    ? 'min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#d92638] text-white transition'
+                    : 'min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white transition';
+            }
+            renderEvents();
+        }
+
+        function setEquipmentFilterMode(mode) {
+            equipmentFilterMode = mode === 'issues' ? 'issues' : 'all';
+            const allBtn = document.getElementById('eq-filter-all');
+            const issBtn = document.getElementById('eq-filter-issues');
+            if (allBtn && issBtn) {
+                allBtn.className = equipmentFilterMode === 'all'
+                    ? 'min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#d92638] text-white transition'
+                    : 'min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#18181c] text-zinc-300 hover:text-white border border-zinc-800 transition';
+                issBtn.className = equipmentFilterMode === 'issues'
+                    ? 'min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-zinc-950 transition'
+                    : 'min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#18181c] text-zinc-300 hover:text-white border border-zinc-800 transition';
+            }
+            renderEquipmentSearchResults();
         }
 
         function getVehicleIcon(icon) {
@@ -1181,8 +1307,8 @@
             document.querySelectorAll('.nav-tab').forEach(btn => {
                 const active = btn.dataset.tab === tab;
                 btn.className = active
-                    ? 'nav-tab flex flex-col items-center justify-center py-1.5 px-4 rounded-xl text-[#e04856] bg-[#261114] transition'
-                    : 'nav-tab flex flex-col items-center justify-center py-1.5 px-4 rounded-xl text-zinc-400 hover:text-zinc-200 transition';
+                    ? 'nav-tab flex flex-col items-center justify-center py-1.5 px-2 sm:px-4 rounded-xl text-[#e04856] bg-[#261114] transition'
+                    : 'nav-tab flex flex-col items-center justify-center py-1.5 px-2 sm:px-4 rounded-xl text-zinc-400 hover:text-zinc-200 transition';
             });
 
             if (tab === 'vehicles') {
@@ -1383,15 +1509,15 @@
                 return;
             }
             if (Notification.permission === 'granted') {
-                btn.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-300 border border-emerald-700/50 transition';
+                btn.className = 'flex items-center justify-center gap-1.5 min-w-[38px] min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-300 border border-emerald-700/50 transition';
                 label.textContent = 'Aktywne';
                 btn.title = 'Powiadomienia są włączone (kliknij, aby wysłać test)';
             } else if (Notification.permission === 'denied') {
-                btn.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[#2a1316] text-[#ff6b78] border border-[#6e1c22] transition';
+                btn.className = 'flex items-center justify-center gap-1.5 min-w-[38px] min-h-[38px] px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-[#2a1316] text-[#ff6b78] border border-[#6e1c22] transition';
                 label.textContent = 'Zablokowane';
                 btn.title = 'Odblokuj powiadomienia w ustawieniach przeglądarki / telefonu';
             } else {
-                btn.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[#18181c] hover:bg-[#222228] text-zinc-300 border border-zinc-800 transition';
+                btn.className = 'flex items-center justify-center gap-1.5 min-w-[38px] min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#18181c] hover:bg-[#222228] text-zinc-300 border border-zinc-800 transition';
                 label.textContent = 'Powiadomienia';
                 btn.title = 'Kliknij, aby włączyć powiadomienia i wibracje na telefonie';
             }
@@ -1489,7 +1615,7 @@
                 return;
             }
             if (Notification.permission === 'denied') {
-                showToast('Powiadomienia są zablokowane — odblokuj je w ustawieniach telefonu.');
+                showToast('Powiadomienia są zablokowane — odblokuj je w ustawieniach przeglądarki / telefonu.');
                 updateNotificationButtonUI();
                 return;
             }
@@ -1518,10 +1644,11 @@
             if (!input || !resultsBox) return;
 
             const query = input.value.trim().toLowerCase();
+            const onlyIssues = equipmentFilterMode === 'issues';
             if (clearBtn) {
                 clearBtn.classList.toggle('hidden', !query);
             }
-            if (!query) {
+            if (!query && !onlyIssues) {
                 resultsBox.classList.add('hidden');
                 resultsBox.innerHTML = '';
                 return;
@@ -1532,8 +1659,9 @@
                 ensureVehicleLayout(v);
                 v.compartments.forEach(c => {
                     c.equipment.forEach(eq => {
+                        if (onlyIssues && !eq.issue) return;
                         const haystack = `${eq.name} ${c.slot} ${c.title || ''} ${v.name} ${v.subtitle}`.toLowerCase();
-                        if (haystack.includes(query)) {
+                        if (!query || haystack.includes(query)) {
                             matches.push({
                                 vehicleId: v.id,
                                 vehicleName: v.name,
@@ -1542,7 +1670,8 @@
                                 compartmentTitle: c.title || 'Bez opisu',
                                 eqName: eq.name,
                                 qty: eq.qty,
-                                unit: eq.unit || 'szt.'
+                                unit: eq.unit || 'szt.',
+                                issue: Boolean(eq.issue)
                             });
                         }
                     });
@@ -1551,7 +1680,7 @@
 
             resultsBox.classList.remove('hidden');
             if (matches.length === 0) {
-                resultsBox.innerHTML = `<div class="text-xs text-zinc-400 py-2 px-1">Nie znaleziono sprzętu pasującego do „${input.value.trim()}”.</div>`;
+                resultsBox.innerHTML = `<div class="text-xs text-zinc-400 py-2 px-1">Nie znaleziono sprzętu pasującego do „${escapeChatHtml(input.value.trim())}”.</div>`;
                 return;
             }
 
@@ -1559,10 +1688,10 @@
                 <div class="text-[11px] font-semibold text-zinc-400 px-1">Znaleziono (${matches.length}) — kliknij, aby otworzyć skrytkę:</div>
                 <div class="space-y-1.5">
                     ${matches.map(m => `
-                        <button type="button" onclick="openEquipmentMatch('${m.vehicleId}', '${m.compartmentId}')" class="w-full text-left px-3 py-2 rounded-xl bg-[#1a1a1f] hover:bg-[#23232a] border border-zinc-800/80 hover:border-[#d92638] transition flex items-center justify-between gap-3">
+                        <button type="button" onclick="openEquipmentMatch('${m.vehicleId}', '${m.compartmentId}')" class="w-full min-h-[46px] text-left px-3 py-2 rounded-xl bg-[#1a1a1f] hover:bg-[#23232a] border border-zinc-800/80 hover:border-[#d92638] transition flex items-center justify-between gap-3">
                             <div class="min-w-0">
-                                <div class="text-xs sm:text-sm font-bold text-white truncate">${m.eqName}</div>
-                                <div class="text-[11px] text-zinc-400 truncate">${m.vehicleName} • ${m.slot} (${m.compartmentTitle})</div>
+                                <div class="text-xs sm:text-sm font-bold text-white truncate">${escapeChatHtml(m.eqName)}</div>
+                                <div class="text-[11px] text-zinc-400 truncate">${escapeChatHtml(m.vehicleName)} • ${escapeChatHtml(m.slot)} (${escapeChatHtml(m.compartmentTitle)})</div>
                             </div>
                             <span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#27272d] text-zinc-200 shrink-0">${m.qty} ${m.unit}</span>
                         </button>
@@ -1598,7 +1727,7 @@
                 panel.classList.add('hidden');
                 compPanel.classList.add('hidden');
                 if (titleEl) titleEl.textContent = 'Wozy i sprzęt';
-                if (subEl) subEl.textContent = 'Kliknij wóz, aby otworzyć jego widok i skrytki';
+                if (subEl) subEl.textContent = 'Wybierz wóz, aby otworzyć skrytki';
 
                 grid.innerHTML = vehicles.map(v => {
                     ensureVehicleLayout(v);
@@ -1606,15 +1735,18 @@
                     const eqCount = v.compartments.reduce((acc, c) => acc + c.equipment.length, 0);
 
                     return `
-                        <button type="button" onclick="selectVehicle('${v.id}')" class="text-left p-4 rounded-2xl border transition flex items-start gap-3.5 bg-[#141416] border-zinc-800/80 hover:border-[#d92638]/70 text-zinc-100">
-                            <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 bg-[#261114] text-[#e04856]">
+                        <button type="button" onclick="selectVehicle('${v.id}')" class="w-full min-h-[76px] text-left p-4 rounded-2xl border transition flex items-center gap-3.5 bg-[#141416] border-zinc-800/80 hover:border-[#d92638]/70 active:scale-[0.99] text-zinc-100">
+                            <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 bg-[#261114] text-[#e04856]">
                                 ${getVehicleIcon(v.icon)}
                             </div>
-                            <div class="min-w-0">
+                            <div class="min-w-0 flex-1">
                                 <div class="font-bold text-sm sm:text-base text-white truncate">${v.name}</div>
                                 <div class="text-xs text-zinc-400 mt-0.5 truncate">${v.subtitle}</div>
-                                <div class="text-[11px] text-zinc-500 mt-2 font-medium">${compCount} skrytki • ${eqCount} poz.</div>
+                                <div class="text-[11px] text-zinc-400 mt-1.5 font-medium">${compCount} skrytki • ${eqCount} poz.</div>
                             </div>
+                            <svg class="w-4 h-4 text-zinc-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                            </svg>
                         </button>
                     `;
                 }).join('');
@@ -1636,51 +1768,52 @@
                 if (subEl) subEl.textContent = selectedComp.title || 'Wyposażenie skrytki';
 
                 compPanel.innerHTML = `
-                    <div class="flex items-center justify-between gap-2">
-                        <button type="button" onclick="backToVehicleDiagram()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#18181c] hover:bg-[#222228] text-zinc-200 border border-zinc-800 transition">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <button type="button" onclick="backToVehicleDiagram()" class="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#18181c] hover:bg-[#222228] text-zinc-200 border border-zinc-800 transition">
                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                             </svg>
-                            <span>Wróć do wozu (${vehicle.name})</span>
+                            <span>Wróć do wozu</span>
                         </button>
                         <span class="text-xs text-zinc-400">${selectedComp.equipment.length} pozycji w skrytce</span>
                     </div>
 
-                    <div class="bg-[#141416] border border-zinc-800/80 rounded-2xl p-4 sm:p-6 space-y-5">
-                        <div class="border-b border-zinc-800/80 pb-3.5">
-                            <div class="text-[11px] font-bold uppercase tracking-wider text-[#e04856]">${selectedComp.slot}</div>
-                            <h3 class="text-lg sm:text-xl font-bold text-white mt-0.5">${selectedComp.title || 'Skrytka bez nazwy'}</h3>
+                    <div class="bg-[#141416] border border-zinc-800/80 rounded-2xl p-4 sm:p-6 space-y-4">
+                        <div class="border-b border-zinc-800/80 pb-3">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-[#e04856]">${escapeChatHtml(selectedComp.slot)}</div>
+                            <h3 class="text-lg sm:text-xl font-bold text-white mt-0.5">${escapeChatHtml(selectedComp.title || 'Skrytka bez nazwy')}</h3>
                         </div>
 
                         ${canMan ? `
-                            <div class="bg-[#18181d] border border-zinc-800/90 rounded-2xl p-4 space-y-3">
+                            <div class="bg-[#18181d] border border-zinc-800/90 rounded-2xl p-3.5 sm:p-4 space-y-3">
                                 <div class="flex flex-col sm:flex-row gap-2">
-                                    <input id="comp-rename-input" type="text" value="${(selectedComp.title || '').replace(/"/g, '&quot;')}" placeholder="Nazwa / opis skrytki" class="flex-1 bg-[#101013] border border-zinc-700 focus:border-[#d92638] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white outline-none">
-                                    <button type="button" onclick="renameActiveCompartment()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#27272e] hover:bg-[#32323c] text-white transition shrink-0">Zapisz nazwę skrytki</button>
+                                    <input id="comp-rename-input" type="text" value="${(selectedComp.title || '').replace(/"/g, '&quot;')}" placeholder="Nazwa / opis skrytki" class="flex-1 min-h-[44px] bg-[#101013] border border-zinc-700 focus:border-[#d92638] rounded-xl px-3.5 py-2 text-[16px] sm:text-sm text-white outline-none">
+                                    <button type="button" onclick="renameActiveCompartment()" class="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold bg-[#27272e] hover:bg-[#32323c] text-white transition shrink-0">Zapisz nazwę</button>
                                 </div>
 
                                 <form onsubmit="addEquipmentToActiveCompartment(event)" class="flex flex-col sm:flex-row gap-2">
-                                    <input id="eq-name-input" type="text" placeholder="Nazwa sprzętu (np. Rozdzielacz, Wąż W-52)" class="flex-1 bg-[#101013] border border-zinc-700 focus:border-[#d92638] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white outline-none">
-                                    <input id="eq-qty-input" type="number" min="1" value="1" class="w-full sm:w-24 bg-[#101013] border border-zinc-700 focus:border-[#d92638] rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white outline-none">
-                                    <button type="submit" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#d92638] hover:bg-[#e53143] text-white transition shrink-0">+ Dodaj sprzęt</button>
+                                    <input id="eq-name-input" type="text" placeholder="Nazwa sprzętu (np. Rozdzielacz, Wąż W-52)" class="flex-1 min-h-[44px] bg-[#101013] border border-zinc-700 focus:border-[#d92638] rounded-xl px-3.5 py-2 text-[16px] sm:text-sm text-white outline-none">
+                                    <input id="eq-qty-input" type="number" min="1" value="1" class="w-full sm:w-24 min-h-[44px] bg-[#101013] border border-zinc-700 focus:border-[#d92638] rounded-xl px-3.5 py-2 text-[16px] sm:text-sm text-white outline-none">
+                                    <button type="submit" class="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold bg-[#d92638] hover:bg-[#e53143] text-white transition shrink-0">+ Dodaj sprzęt</button>
                                 </form>
                             </div>
                         ` : ''}
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                             ${selectedComp.equipment.length > 0 ? selectedComp.equipment.map(eq => `
-                                <div class="bg-[#1c1c20] border border-zinc-800/70 rounded-xl px-4 py-3 flex items-center justify-between gap-3">
+                                <div class="bg-[#1c1c20] border border-zinc-800/70 rounded-xl px-3.5 py-3 flex items-center justify-between gap-2.5">
                                     <div class="flex items-center gap-2.5 min-w-0">
-                                        <svg class="w-4 h-4 text-zinc-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <svg class="w-4 h-4 text-zinc-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                         </svg>
-                                        <span class="text-xs sm:text-sm font-medium text-zinc-100 truncate">${eq.name}</span>
+                                        <span class="text-xs sm:text-sm font-medium text-zinc-100 break-words">${escapeChatHtml(eq.name)}</span>
                                     </div>
-                                    <div class="flex items-center gap-2 shrink-0">
-                                        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#27272d] text-zinc-200">${eq.qty} ${eq.unit || 'szt.'}</span>
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg ${eq.issue ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-[#27272d] text-zinc-200'}">${eq.issue ? '⚠ ' : ''}${eq.qty} ${eq.unit || 'szt.'}</span>
                                         ${canMan ? `
-                                            <button type="button" onclick="removeEquipmentFromActiveCompartment('${eq.id}')" title="Usuń sprzęt" class="p-1 rounded-lg text-zinc-500 hover:text-[#e04856] transition">
+                                            <button type="button" onclick="toggleEquipmentIssue('${eq.id}')" title="Oznacz brak / usterkę" class="min-h-[34px] px-2 py-1 rounded-lg text-[10px] font-bold transition ${eq.issue ? 'bg-amber-500 text-zinc-950' : 'bg-[#27272e] text-zinc-300 hover:bg-amber-500/20 hover:text-amber-300'}">${eq.issue ? 'OK' : 'Usterka'}</button>
+                                            <button type="button" onclick="removeEquipmentFromActiveCompartment('${eq.id}')" title="Usuń sprzęt" aria-label="Usuń sprzęt" class="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-400 hover:text-[#e04856] transition">
                                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                                 </svg>
@@ -1702,202 +1835,64 @@
             compPanel.classList.add('hidden');
 
             if (titleEl) titleEl.textContent = vehicle.name;
-            if (subEl) subEl.textContent = `${vehicle.subtitle} • Układ skrytek pojazdu`;
+            if (subEl) subEl.textContent = `${vehicle.subtitle} • Skrytki pojazdu`;
 
-            const findSlot = (slotName) => vehicle.compartments.find(c => c.slot === slotName);
-
-            const renderSlotButton = (comp, extraClass = 'w-36 sm:w-40') => {
+            const renderCompCard = (comp) => {
                 if (!comp) return '';
+                const hasIssue = comp.equipment.some(eq => eq.issue);
                 return `
-                    <button type="button" onclick="selectCompartment('${comp.id}')" class="${extraClass} text-left px-3 py-2 rounded-xl border transition bg-[#1a1a1f] border-zinc-800/90 hover:border-[#d92638] text-zinc-200">
-                        <div class="flex items-center justify-between gap-1">
-                            <span class="text-[11px] font-bold text-white truncate">${comp.slot}</span>
-                            <span class="text-[10px] text-zinc-400 shrink-0">${comp.equipment.length} poz.</span>
+                    <button type="button" onclick="selectCompartment('${comp.id}')" class="w-full min-h-[54px] text-left px-3.5 py-2.5 rounded-xl border transition bg-[#1a1a1f] ${hasIssue ? 'border-amber-500/50' : 'border-zinc-800/90'} hover:border-[#d92638] active:scale-[0.99] text-zinc-200 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-xs font-bold text-white truncate">${escapeChatHtml(comp.slot)}</span>
+                                ${hasIssue ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">⚠</span>` : ''}
+                            </div>
+                            <div class="text-[11px] text-zinc-400 truncate mt-0.5">${escapeChatHtml(comp.title || 'Bez opisu')}</div>
                         </div>
-                        <div class="text-[11px] text-zinc-400 truncate mt-0.5">${comp.title || 'Bez opisu'}</div>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#25252c] text-zinc-300 shrink-0">${comp.equipment.length} poz.</span>
                     </button>
                 `;
             };
 
-            const renderSideSmallColumn = (comps) => {
-                return `
-                    <div class="w-24 sm:w-28 flex flex-col justify-between gap-2 sm:h-[268px] py-1 shrink-0">
-                        ${comps.map(comp => {
-                            if (!comp) return '';
-                            return `
-                                <button type="button" onclick="selectCompartment('${comp.id}')" class="flex-1 w-full text-left px-2 py-1.5 rounded-lg border transition bg-[#16161b] border-zinc-800/80 hover:border-[#d92638] text-zinc-300 flex flex-col justify-center">
-                                    <div class="flex items-center justify-between gap-1">
-                                        <span class="text-[10px] font-bold text-white truncate">${comp.slot}</span>
-                                        <span class="text-[9px] text-zinc-400 shrink-0">${comp.equipment.length}</span>
-                                    </div>
-                                    <div class="text-[9px] text-zinc-400 truncate mt-0.5">${comp.title || 'Mała skrytka'}</div>
-                                </button>
-                            `;
-                        }).join('')}
-                    </div>
-                `;
-            };
-
-            let sideOrCenterMarkup = '';
-
-            if (vehicle.id === 'quad') {
-                const frontComp = findSlot('Skrzynia przód');
-                const rearComp = findSlot('Kufer tył');
-                sideOrCenterMarkup = `
-                    <div class="flex flex-col items-center gap-2.5">
-                        ${renderSlotButton(frontComp, 'w-44 sm:w-48')}
-                        <div class="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500">PRZÓD</div>
-
-                        <div class="relative w-44 sm:w-48 h-[210px] bg-[#1a1a20] border-2 border-zinc-600/90 rounded-2xl p-3.5 flex flex-col justify-between shadow-xl shrink-0">
-                            <div class="flex items-center justify-between px-1">
-                                <span class="w-3 h-1.5 rounded-full bg-amber-300/75"></span>
-                                <span class="text-[9px] font-bold uppercase tracking-widest text-zinc-500">KIEROWNICA</span>
-                                <span class="w-3 h-1.5 rounded-full bg-amber-300/75"></span>
-                            </div>
-
-                            <div class="rounded-xl bg-[#121216] border border-zinc-800 p-3 flex flex-col items-center justify-center gap-1.5 my-auto">
-                                <div class="w-10 h-10 rounded-xl bg-[#261114] text-[#e04856] flex items-center justify-center">
-                                    ${getVehicleIcon(vehicle.icon)}
-                                </div>
-                                <div class="text-xs font-bold text-white text-center leading-tight">${vehicle.name}</div>
-                                <div class="text-[10px] text-zinc-400 text-center">2 schowki</div>
-                            </div>
-
-                            <div class="text-[9px] font-bold uppercase tracking-widest text-zinc-500 text-center">RAMA TERENOWA</div>
-
-                            <span class="hidden sm:block w-2.5 h-8 rounded-l-md bg-zinc-900 border border-zinc-700 absolute top-7 -left-2.5"></span>
-                            <span class="hidden sm:block w-2.5 h-8 rounded-r-md bg-zinc-900 border border-zinc-700 absolute top-7 -right-2.5"></span>
-                            <span class="hidden sm:block w-2.5 h-8 rounded-l-md bg-zinc-900 border border-zinc-700 absolute bottom-6 -left-2.5"></span>
-                            <span class="hidden sm:block w-2.5 h-8 rounded-r-md bg-zinc-900 border border-zinc-700 absolute bottom-6 -right-2.5"></span>
-                        </div>
-
-                        ${renderSlotButton(rearComp, 'w-44 sm:w-48')}
-                        <div class="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500">TYŁ</div>
-                    </div>
-                `;
-            } else if (vehicle.id === 'iveco') {
-                const leftLarge = ['Lewa 1', 'Lewa 2'].map(findSlot);
-                const leftSmall = ['Lewa pod 1', 'Lewa pod 2'].map(findSlot);
-                const rightLarge = ['Prawa 1', 'Prawa 2'].map(findSlot);
-                const rightSmall = ['Prawa pod 1', 'Prawa pod 2'].map(findSlot);
-                const rearComp = findSlot('Tył');
-
-                sideOrCenterMarkup = `
-                    <div class="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500">PRZÓD</div>
-
-                    <div class="flex flex-col sm:flex-row items-center justify-center gap-2">
-                        ${renderSideSmallColumn(leftSmall)}
-
-                        <div class="w-36 sm:w-40 flex flex-col justify-between gap-2 sm:h-[268px] py-1 shrink-0">
-                            ${leftLarge.map(c => renderSlotButton(c, 'w-full flex-1 flex flex-col justify-center')).join('')}
-                        </div>
-
-                        <div class="relative w-40 sm:w-44 h-[268px] bg-[#1a1a20] border-2 border-zinc-600/90 rounded-t-[34px] rounded-b-2xl p-3.5 flex flex-col justify-between shadow-xl shrink-0">
-                            <div>
-                                <div class="flex items-center justify-between px-1 mb-2">
-                                    <span class="w-3 h-1.5 rounded-full bg-amber-300/75"></span>
-                                    <span class="text-[9px] font-bold uppercase tracking-widest text-zinc-500">KABINA</span>
-                                    <span class="w-3 h-1.5 rounded-full bg-amber-300/75"></span>
-                                </div>
-                                <div class="h-8 rounded-xl bg-sky-950/50 border border-sky-700/30 flex items-center justify-center text-[10px] font-semibold text-sky-200/80">
-                                    SZYBA PRZEDNIA
-                                </div>
-                            </div>
-
-                            <div class="rounded-xl bg-[#121216] border border-zinc-800 p-3 flex flex-col items-center justify-center gap-1.5 my-auto">
-                                <div class="w-10 h-10 rounded-xl bg-[#261114] text-[#e04856] flex items-center justify-center">
-                                    ${getVehicleIcon(vehicle.icon)}
-                                </div>
-                                <div class="text-xs font-bold text-white text-center leading-tight">${vehicle.name}</div>
-                                <div class="text-[10px] text-zinc-400 text-center">${vehicle.compartments.length} skrytek</div>
-                            </div>
-
-                            <div class="text-[9px] font-bold uppercase tracking-widest text-zinc-500 text-center">ZABUDOWA</div>
-
-                            <span class="hidden sm:block w-2.5 h-8 rounded-l-md bg-zinc-900 border border-zinc-700 absolute top-11 -left-2.5"></span>
-                            <span class="hidden sm:block w-2.5 h-8 rounded-r-md bg-zinc-900 border border-zinc-700 absolute top-11 -right-2.5"></span>
-                            <span class="hidden sm:block w-2.5 h-8 rounded-l-md bg-zinc-900 border border-zinc-700 absolute bottom-7 -left-2.5"></span>
-                            <span class="hidden sm:block w-2.5 h-8 rounded-r-md bg-zinc-900 border border-zinc-700 absolute bottom-7 -right-2.5"></span>
-                        </div>
-
-                        <div class="w-36 sm:w-40 flex flex-col justify-between gap-2 sm:h-[268px] py-1 shrink-0">
-                            ${rightLarge.map(c => renderSlotButton(c, 'w-full flex-1 flex flex-col justify-center')).join('')}
-                        </div>
-
-                        ${renderSideSmallColumn(rightSmall)}
-                    </div>
-
-                    <div class="flex flex-col items-center gap-1.5 pt-0.5">
-                        ${renderSlotButton(rearComp, 'w-44 sm:w-48')}
-                        <div class="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500">TYŁ</div>
-                    </div>
-                `;
-            } else {
-                const leftComps = ['Lewa 1', 'Lewa 2', 'Lewa 3'].map(findSlot);
-                const rightComps = ['Prawa 1', 'Prawa 2', 'Prawa 3'].map(findSlot);
-                const rearComp = findSlot('Tył');
-
-                sideOrCenterMarkup = `
-                    <div class="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500">PRZÓD</div>
-
-                    <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5">
-                        <div class="flex flex-row sm:flex-col justify-between gap-2 sm:h-[268px] py-1">
-                            ${leftComps.map(c => renderSlotButton(c)).join('')}
-                        </div>
-
-                        <div class="relative w-44 sm:w-48 h-[268px] bg-[#1a1a20] border-2 border-zinc-600/90 rounded-t-[34px] rounded-b-2xl p-3.5 flex flex-col justify-between shadow-xl shrink-0">
-                            <div>
-                                <div class="flex items-center justify-between px-1 mb-2">
-                                    <span class="w-3 h-1.5 rounded-full bg-amber-300/75"></span>
-                                    <span class="text-[9px] font-bold uppercase tracking-widest text-zinc-500">KABINA</span>
-                                    <span class="w-3 h-1.5 rounded-full bg-amber-300/75"></span>
-                                </div>
-                                <div class="h-8 rounded-xl bg-sky-950/50 border border-sky-700/30 flex items-center justify-center text-[10px] font-semibold text-sky-200/80">
-                                    SZYBA PRZEDNIA
-                                </div>
-                            </div>
-
-                            <div class="rounded-xl bg-[#121216] border border-zinc-800 p-3 flex flex-col items-center justify-center gap-1.5 my-auto">
-                                <div class="w-10 h-10 rounded-xl bg-[#261114] text-[#e04856] flex items-center justify-center">
-                                    ${getVehicleIcon(vehicle.icon)}
-                                </div>
-                                <div class="text-xs font-bold text-white text-center leading-tight">${vehicle.name}</div>
-                                <div class="text-[10px] text-zinc-400 text-center">${vehicle.compartments.length} skrytek</div>
-                            </div>
-
-                            <div class="text-[9px] font-bold uppercase tracking-widest text-zinc-500 text-center">ZABUDOWA</div>
-
-                            <span class="hidden sm:block w-2.5 h-8 rounded-l-md bg-zinc-900 border border-zinc-700 absolute top-11 -left-2.5"></span>
-                            <span class="hidden sm:block w-2.5 h-8 rounded-r-md bg-zinc-900 border border-zinc-700 absolute top-11 -right-2.5"></span>
-                            <span class="hidden sm:block w-2.5 h-8 rounded-l-md bg-zinc-900 border border-zinc-700 absolute bottom-7 -left-2.5"></span>
-                            <span class="hidden sm:block w-2.5 h-8 rounded-r-md bg-zinc-900 border border-zinc-700 absolute bottom-7 -right-2.5"></span>
-                        </div>
-
-                        <div class="flex flex-row sm:flex-col justify-between gap-2 sm:h-[268px] py-1">
-                            ${rightComps.map(c => renderSlotButton(c)).join('')}
-                        </div>
-                    </div>
-
-                    <div class="flex flex-col items-center gap-1.5 pt-0.5">
-                        ${renderSlotButton(rearComp, 'w-44 sm:w-48')}
-                        <div class="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500">TYŁ</div>
-                    </div>
-                `;
-            }
+            const leftComps = vehicle.compartments.filter(c => c.slot.toLowerCase().startsWith('lewa') || c.slot.toLowerCase().includes('przód'));
+            const rightComps = vehicle.compartments.filter(c => c.slot.toLowerCase().startsWith('prawa') || c.slot.toLowerCase().includes('tył') || c.slot.toLowerCase().includes('kufer'));
 
             panel.innerHTML = `
-                <div class="flex items-center justify-between gap-2">
-                    <button type="button" onclick="backToAllVehicles()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#18181c] hover:bg-[#222228] text-zinc-200 border border-zinc-800 transition">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <button type="button" onclick="backToAllVehicles()" class="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#18181c] hover:bg-[#222228] text-zinc-200 border border-zinc-800 transition">
                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                         </svg>
                         <span>Wszystkie wozy</span>
                     </button>
-                    <span class="text-xs text-zinc-400">Kliknij skrytkę, aby otworzyć jej zawartość</span>
+                    <span class="text-xs text-zinc-400">Dotknij skrytkę, aby sprawdzić sprzęt</span>
                 </div>
 
-                <div class="bg-[#141416] border border-zinc-800/80 rounded-3xl p-4 sm:p-6 flex flex-col items-center justify-center gap-2.5">
-                    ${sideOrCenterMarkup}
+                <div class="bg-[#141416] border border-zinc-800/80 rounded-3xl p-4 sm:p-6 space-y-4">
+                    <div class="flex items-center gap-3 pb-3 border-b border-zinc-800/80">
+                        <div class="w-11 h-11 rounded-2xl bg-[#261114] text-[#e04856] flex items-center justify-center shrink-0">
+                            ${getVehicleIcon(vehicle.icon)}
+                        </div>
+                        <div class="min-w-0">
+                            <div class="font-bold text-base sm:text-lg text-white truncate">${escapeChatHtml(vehicle.name)}</div>
+                            <div class="text-xs text-zinc-400 truncate">${escapeChatHtml(vehicle.subtitle)} • ${vehicle.compartments.length} skrytek</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                        <div class="space-y-2">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 px-1">Lewa strona / Przód</div>
+                            <div class="space-y-2">
+                                ${leftComps.map(renderCompCard).join('')}
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 px-1">Prawa strona / Tył</div>
+                            <div class="space-y-2">
+                                ${rightComps.map(renderCompCard).join('')}
+                            </div>
+                        </div>
+                    </div>
                 </div>
             `;
         }
@@ -1991,6 +1986,19 @@
             showToast(`Dodano sprzęt: ${name}.`);
         }
 
+        function toggleEquipmentIssue(eqId) {
+            if (!canManageApp()) return;
+            const vehicle = vehicles.find(v => v.id === activeVehicleId);
+            const comp = vehicle?.compartments.find(c => c.id === activeCompartmentId);
+            const eq = comp?.equipment.find(item => item.id === eqId);
+            if (!eq) return;
+            eq.issue = !eq.issue;
+            persistStateToStorage();
+            renderVehicles();
+            renderEquipmentSearchResults();
+            showToast(eq.issue ? `Oznaczono usterkę/brak: ${eq.name}.` : `Przywrócono sprawność: ${eq.name}.`);
+        }
+
         function removeEquipmentFromActiveCompartment(eqId) {
             if (!canManageApp()) return;
             const vehicle = vehicles.find(v => v.id === activeVehicleId);
@@ -2010,6 +2018,9 @@
             const role = effectiveRole();
 
             const visibleEvents = events.filter(ev => {
+                const archived = isEventArchived(ev);
+                if (eventsViewMode === 'upcoming' && archived) return false;
+                if (eventsViewMode === 'archive' && !archived) return false;
                 if (canMan) return true;
                 if (!Array.isArray(ev.groups) || ev.groups.length === 0) return true;
                 if (ev.groups.includes(role)) return true;
@@ -2018,12 +2029,16 @@
             });
 
             if (visibleEvents.length === 0) {
-                list.innerHTML = `<div class="bg-[#141416] border border-zinc-800/80 rounded-2xl p-6 text-center text-xs sm:text-sm text-zinc-400">Brak zaplanowanych wydarzeń dla Twojej grupy.</div>`;
+                const emptyText = eventsViewMode === 'archive'
+                    ? 'Brak archiwalnych wydarzeń.'
+                    : 'Brak nadchodzących wydarzeń dla Twojej grupy.';
+                list.innerHTML = `<div class="bg-[#141416] border border-zinc-800/80 rounded-2xl p-6 text-center text-xs sm:text-sm text-zinc-400">${emptyText}</div>`;
                 return;
             }
 
             list.innerHTML = visibleEvents.map(ev => {
-                const myResp = currentUser ? (ev.responses?.[currentUser.id] || null) : null;
+                const rawResp = currentUser ? (ev.responses?.[currentUser.id] || null) : null;
+                const myResp = (rawResp === 'yes' || rawResp === 'maybe') ? rawResp : null;
                 const yesIds = Object.entries(ev.responses || {})
                     .filter(([, v]) => v === 'yes')
                     .map(([uid]) => uid);
@@ -2038,7 +2053,7 @@
                     return ids.map(uid => {
                         const u = users.find(x => x.id === uid);
                         const name = u ? u.name : 'Druh';
-                        return `<span class="text-[11px] font-medium px-2 py-0.5 rounded-lg ${styleClass}">${name}</span>`;
+                        return `<span class="text-[11px] font-medium px-2 py-0.5 rounded-lg ${styleClass}">${escapeChatHtml(name)}</span>`;
                     }).join('');
                 };
 
@@ -2053,27 +2068,27 @@
                     .join('');
 
                 return `
-                    <article class="bg-[#141416] border border-zinc-800/80 rounded-2xl p-4 sm:p-5 space-y-3.5">
-                        <div class="flex items-start justify-between gap-3">
+                    <article class="bg-[#141416] border border-zinc-800/80 rounded-2xl p-4 sm:p-5 space-y-3">
+                        <div class="flex items-start justify-between gap-2.5">
                             <div class="min-w-0">
-                                <h3 class="font-bold text-sm sm:text-base text-white">${ev.title}</h3>
-                                <div class="text-xs text-zinc-400 mt-1">${ev.date} • ${ev.time} • ${ev.location}</div>
+                                <h3 class="font-bold text-sm sm:text-base text-white break-words">${escapeChatHtml(ev.title)}</h3>
+                                <div class="text-xs text-zinc-400 mt-1">${ev.date} • ${ev.time} • ${escapeChatHtml(ev.location)}</div>
                                 ${groupsBadges ? `<div class="flex flex-wrap items-center gap-1.5 mt-2">${groupsBadges}</div>` : ''}
                             </div>
                             ${canMan ? `
-                                <button type="button" onclick="deleteEvent(${ev.id})" title="Usuń wydarzenie" class="p-1.5 rounded-lg bg-[#1f1f24] hover:bg-[#361418] text-zinc-400 hover:text-[#e04856] transition shrink-0">
+                                <button type="button" onclick="deleteEvent(${ev.id})" title="Usuń wydarzenie" aria-label="Usuń wydarzenie" class="w-9 h-9 flex items-center justify-center rounded-xl bg-[#1f1f24] hover:bg-[#361418] text-zinc-400 hover:text-[#e04856] transition shrink-0">
                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                     </svg>
                                 </button>
                             ` : ''}
                         </div>
-                        ${ev.desc ? `<p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">${ev.desc}</p>` : ''}
-                        <div class="flex flex-wrap items-center gap-2 pt-1">
-                            <button type="button" onclick="respondEvent(${ev.id}, 'yes')" class="px-4 py-2 rounded-xl text-xs font-bold transition ${
+                        ${ev.desc ? `<p class="text-xs sm:text-sm text-zinc-300 leading-relaxed break-words">${escapeChatHtml(ev.desc)}</p>` : ''}
+                        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 pt-1">
+                            <button type="button" onclick="respondEvent(${ev.id}, 'yes')" class="min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold transition ${
                                 myResp === 'yes' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-[#1f1f24] text-zinc-300 hover:bg-zinc-800 border border-zinc-800/80'
                             }">✓ Będę (${yesIds.length})</button>
-                            <button type="button" onclick="respondEvent(${ev.id}, 'maybe')" class="px-4 py-2 rounded-xl text-xs font-bold transition ${
+                            <button type="button" onclick="respondEvent(${ev.id}, 'maybe')" class="min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold transition ${
                                 myResp === 'maybe' ? 'bg-amber-600 text-white shadow-sm' : 'bg-[#1f1f24] text-zinc-300 hover:bg-zinc-800 border border-zinc-800/80'
                             }">? Może (${maybeIds.length})</button>
                         </div>
@@ -2098,7 +2113,7 @@
         }
 
         function respondEvent(evId, status) {
-            if (!currentUser) return;
+            if (!currentUser || (status !== 'yes' && status !== 'maybe')) return;
             const ev = events.find(x => x.id === evId);
             if (!ev) return;
             if (!ev.responses) ev.responses = {};
@@ -2273,6 +2288,52 @@
         let openReactionPickerMsgId = null;
         let lastMsgTapInfo = { id: null, time: 0 };
 
+        function pinChatMessage(msgId) {
+            if (!canManageApp()) return;
+            const msg = chatMessages.find(m => m.id === msgId);
+            if (!msg) return;
+            const summary = msg.kind === 'poll'
+                ? `Ankieta: ${msg.question}`
+                : (msg.text || msg.attachment?.name || 'Załącznik');
+            pinnedChatByChannel[activeChatChannel] = {
+                msgId: msg.id,
+                text: summary,
+                pinnedBy: currentUser?.name || 'Zarząd'
+            };
+            persistStateToStorage();
+            renderChat();
+            showToast('Przypięto wiadomość na górze kanału.');
+        }
+
+        function unpinChatMessage() {
+            if (!canManageApp()) return;
+            delete pinnedChatByChannel[activeChatChannel];
+            persistStateToStorage();
+            renderChat();
+            showToast('Odpięto wiadomość.');
+        }
+
+        function renderPinnedBanner() {
+            const banner = document.getElementById('chat-pinned-banner');
+            if (!banner) return;
+            const pin = pinnedChatByChannel[activeChatChannel];
+            if (!pin) {
+                banner.classList.add('hidden');
+                banner.innerHTML = '';
+                return;
+            }
+            banner.classList.remove('hidden');
+            banner.innerHTML = `
+                <div class="min-w-0">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-[#ff8a95]">📌 Przypięte (${escapeChatHtml(pin.pinnedBy)})</div>
+                    <div class="text-xs sm:text-sm font-medium text-white break-words mt-0.5">${escapeChatHtml(pin.text)}</div>
+                </div>
+                ${canManageApp() ? `
+                    <button type="button" onclick="unpinChatMessage()" class="min-h-[32px] text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#1b1b1f] hover:bg-zinc-800 text-zinc-300 shrink-0">Odepnij</button>
+                ` : ''}
+            `;
+        }
+
         function toggleChatEmojiPicker(force) {
             const popup = document.getElementById('chat-emoji-popup');
             const mentionPopup = document.getElementById('chat-mention-popup');
@@ -2286,7 +2347,7 @@
                     <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 px-1 pb-1.5">Wybierz emotkę</div>
                     <div class="grid grid-cols-8 gap-1">
                         ${CHAT_EMOJIS.map(em => `
-                            <button type="button" onclick="insertChatEmoji('${em}')" class="h-8 rounded-lg hover:bg-[#2a1316] text-base flex items-center justify-center transition">${em}</button>
+                            <button type="button" onclick="insertChatEmoji('${em}')" class="h-9 rounded-lg hover:bg-[#2a1316] text-base flex items-center justify-center transition">${em}</button>
                         `).join('')}
                     </div>
                 `;
@@ -2348,6 +2409,15 @@
             renderChat();
         }
 
+        function handleReactionBadgeClick(event, msgId, emoji, hasMine) {
+            if (event) event.stopPropagation();
+            if (hasMine) {
+                toggleMessageReaction(msgId, emoji);
+                return;
+            }
+            toggleReactionPicker(event, msgId);
+        }
+
         function renderFloatingReactionPicker(msgId, isMine) {
             if (openReactionPickerMsgId !== msgId) return '';
             const alignClass = isMine ? 'right-0' : 'left-0';
@@ -2356,7 +2426,7 @@
                     ${QUICK_REACTIONS.map(em => `
                         <button type="button" onclick="toggleMessageReaction(${msgId}, '${em}')" title="Zareaguj: ${em}" class="w-8 h-8 rounded-full hover:bg-white/10 hover:scale-125 text-lg flex items-center justify-center transition-transform">${em}</button>
                     `).join('')}
-                    <button type="button" onclick="toggleReactionPicker(event, ${msgId})" title="Zamknij" class="w-6 h-6 ml-0.5 rounded-full hover:bg-white/10 text-zinc-400 hover:text-white text-xs flex items-center justify-center transition">✕</button>
+                    <button type="button" onclick="toggleReactionPicker(event, ${msgId})" title="Zamknij" class="w-7 h-7 ml-0.5 rounded-full hover:bg-white/10 text-zinc-400 hover:text-white text-xs flex items-center justify-center transition">✕</button>
                 </div>
             `;
         }
@@ -2365,30 +2435,36 @@
             const reactions = (m.reactions && typeof m.reactions === 'object') ? m.reactions : {};
             const activeEntries = Object.entries(reactions).filter(([, uids]) => Array.isArray(uids) && uids.length > 0);
             if (activeEntries.length === 0) return '';
-            const total = activeEntries.reduce((s, [, uids]) => s + uids.length, 0);
-            const hasMine = currentUser && activeEntries.some(([, uids]) => uids.includes(currentUser.id));
-            const uniqueEmojis = activeEntries.slice(0, 3).map(([em]) => em).join('');
-            const titleText = activeEntries.map(([em, uids]) => {
-                const names = uids.map(uid => (users.find(u => u.id === uid)?.name || 'Druh')).join(', ');
-                return `${em} ${names}`;
-            }).join(' • ');
             const posClass = isMine ? 'right-2' : 'left-2';
+            const badgesMarkup = activeEntries.map(([em, uids]) => {
+                const hasMine = Boolean(currentUser && uids.includes(currentUser.id));
+                const names = uids.map(uid => (users.find(u => u.id === uid)?.name || 'Druh')).join(', ');
+                const titleText = hasMine
+                    ? `${em} ${names} (kliknij, aby usunąć swoją reakcję)`
+                    : `${em} ${names}`;
+                return `
+                    <button type="button" onclick="handleReactionBadgeClick(event, ${m.id}, '${em}', ${hasMine})" title="${escapeChatHtml(titleText)}" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[11px] leading-none shadow-md border transition hover:scale-105 ${
+                        hasMine
+                            ? 'bg-[#2a1316] border-[#d92638] text-white'
+                            : 'bg-[#1f1f24] border-zinc-700 text-zinc-100'
+                    }">
+                        <span>${em}</span>
+                        ${uids.length > 1 ? `<span class="text-[10px] font-bold text-zinc-200 ml-0.5">${uids.length}</span>` : ''}
+                    </button>
+                `;
+            }).join('');
+
             return `
-                <button type="button" onclick="toggleReactionPicker(event, ${m.id})" title="${escapeChatHtml(titleText)}" class="absolute -bottom-3 ${posClass} z-10 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[11px] leading-none shadow-md border transition hover:scale-105 ${
-                    hasMine
-                        ? 'bg-[#2a1316] border-[#d92638] text-white'
-                        : 'bg-[#1f1f24] border-zinc-700 text-zinc-100'
-                }">
-                    <span>${uniqueEmojis}</span>
-                    ${total > 1 ? `<span class="text-[10px] font-bold text-zinc-200 ml-0.5">${total}</span>` : ''}
-                </button>
+                <div class="absolute -bottom-3 ${posClass} z-10 flex items-center gap-1 flex-wrap">
+                    ${badgesMarkup}
+                </div>
             `;
         }
 
         function renderReactionTriggerBtn(msgId) {
             return `
-                <button type="button" onclick="toggleReactionPicker(event, ${msgId})" title="Dodaj reakcję" class="reaction-trigger-btn w-7 h-7 rounded-full bg-[#1a1a20] hover:bg-[#272730] border border-zinc-700/70 text-zinc-300 hover:text-white flex items-center justify-center text-sm shrink-0 shadow">
-                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <button type="button" onclick="toggleReactionPicker(event, ${msgId})" title="Dodaj reakcję" aria-label="Dodaj reakcję" class="reaction-trigger-btn w-8 h-8 rounded-full bg-[#1a1a20] hover:bg-[#272730] border border-zinc-700/70 text-zinc-300 hover:text-white flex items-center justify-center shrink-0 shadow">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                 </button>
@@ -2432,9 +2508,9 @@
             }
 
             popup.innerHTML = matches.map(u => `
-                <button type="button" onclick="selectMentionUser('${u.name.replace(/'/g, "\\'")}')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-[#25252c] transition flex items-center justify-between gap-2">
-                    <span class="text-xs font-semibold text-white truncate">@${u.name}</span>
-                    <span class="text-[10px] text-zinc-400 shrink-0">${u.functionLabel || 'Druh'}</span>
+                <button type="button" onclick="selectMentionUser('${u.name.replace(/'/g, "\\'")}')" class="w-full min-h-[40px] text-left px-3 py-2 rounded-xl hover:bg-[#25252c] transition flex items-center justify-between gap-2">
+                    <span class="text-xs font-semibold text-white truncate">@${escapeChatHtml(u.name)}</span>
+                    <span class="text-[10px] text-zinc-400 shrink-0">${escapeChatHtml(u.functionLabel || 'Druh')}</span>
                 </button>
             `).join('');
             popup.classList.remove('hidden');
@@ -2491,13 +2567,13 @@
             if (pendingChatAttachment.type === 'image') {
                 box.innerHTML = `
                     <div class="flex items-center gap-2.5 min-w-0">
-                        <img src="${pendingChatAttachment.dataUrl}" alt="${pendingChatAttachment.name}" class="w-10 h-10 rounded-lg object-cover border border-zinc-700 shrink-0">
+                        <img src="${pendingChatAttachment.dataUrl}" alt="${escapeChatHtml(pendingChatAttachment.name)}" class="w-10 h-10 rounded-lg object-cover border border-zinc-700 shrink-0">
                         <div class="min-w-0">
-                            <div class="text-xs font-semibold text-white truncate">${pendingChatAttachment.name}</div>
-                            <div class="text-[10px] text-emerald-400 font-medium">Pełna jakość bez kompresji • ${pendingChatAttachment.size}</div>
+                            <div class="text-xs font-semibold text-white truncate">${escapeChatHtml(pendingChatAttachment.name)}</div>
+                            <div class="text-[10px] text-emerald-400 font-medium">Pełna jakość • ${pendingChatAttachment.size}</div>
                         </div>
                     </div>
-                    <button type="button" onclick="clearChatAttachment()" class="text-xs font-semibold text-zinc-400 hover:text-[#e04856] px-2 py-1">Usuń</button>
+                    <button type="button" onclick="clearChatAttachment()" class="min-h-[34px] text-xs font-semibold text-zinc-300 hover:text-[#e04856] px-2.5 py-1">Usuń</button>
                 `;
             } else {
                 box.innerHTML = `
@@ -2508,11 +2584,11 @@
                             </svg>
                         </div>
                         <div class="min-w-0">
-                            <div class="text-xs font-semibold text-white truncate">${pendingChatAttachment.name}</div>
+                            <div class="text-xs font-semibold text-white truncate">${escapeChatHtml(pendingChatAttachment.name)}</div>
                             <div class="text-[10px] text-zinc-400">Plik • ${pendingChatAttachment.size}</div>
                         </div>
                     </div>
-                    <button type="button" onclick="clearChatAttachment()" class="text-xs font-semibold text-zinc-400 hover:text-[#e04856] px-2 py-1">Usuń</button>
+                    <button type="button" onclick="clearChatAttachment()" class="min-h-[34px] text-xs font-semibold text-zinc-300 hover:text-[#e04856] px-2.5 py-1">Usuń</button>
                 `;
             }
         }
@@ -2541,7 +2617,7 @@
             const input = document.createElement('input');
             input.type = 'text';
             input.placeholder = `Opcja ${count}`;
-            input.className = 'chat-poll-opt bg-[#1b1b1f] border border-zinc-800 focus:border-[#d92638] rounded-xl px-3 py-1.5 text-xs sm:text-sm text-zinc-100 placeholder-zinc-500 outline-none';
+            input.className = 'chat-poll-opt min-h-[42px] bg-[#1b1b1f] border border-zinc-800 focus:border-[#d92638] rounded-xl px-3.5 py-2 text-[16px] sm:text-sm text-zinc-100 placeholder-zinc-500 outline-none';
             container.appendChild(input);
         }
 
@@ -2614,6 +2690,9 @@
             const canDelete = canManageApp() || msg.authorId === currentUser.id;
             if (!canDelete) return;
             chatMessages = chatMessages.filter(m => m.id !== msgId);
+            if (pinnedChatByChannel[msg.channel]?.msgId === msgId) {
+                delete pinnedChatByChannel[msg.channel];
+            }
             persistStateToStorage();
             playChatSound('delete');
             renderChat();
@@ -2624,6 +2703,7 @@
             if (!canManageApp()) return;
             if (!confirm('Wyczyścić wszystkie wiadomości i ankiety na tym kanale?')) return;
             chatMessages = chatMessages.filter(m => m.channel !== activeChatChannel);
+            delete pinnedChatByChannel[activeChatChannel];
             persistStateToStorage();
             playChatSound('clear');
             renderChat();
@@ -2657,7 +2737,7 @@
             chWrap.innerHTML = channels.map(ch => {
                 const active = ch.id === activeChatChannel;
                 return `
-                    <button type="button" onclick="selectChatChannel('${ch.id}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${
+                    <button type="button" onclick="selectChatChannel('${ch.id}')" class="min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap shrink-0 ${
                         active
                             ? 'bg-[#d92638] text-white shadow-sm border border-[#ff4d5e]/40'
                             : 'bg-[#1f1f24] text-zinc-200 hover:bg-zinc-800 hover:text-white border border-zinc-700/80'
@@ -2668,19 +2748,20 @@
             if (metaEl) {
                 metaEl.textContent = currentChannelObj.desc;
             }
+            renderPinnedBanner();
 
             const role = effectiveRole();
             let canWrite = true;
-            let placeholderText = `Napisz na kanale ${currentChannelObj.label}... (@ aby oznaczyć)`;
+            let placeholderText = `Napisz na ${currentChannelObj.label}... (@ oznaczenie)`;
 
             if (activeChatChannel === 'important' && !canWriteImportantChannel()) {
                 canWrite = false;
-                placeholderText = 'Na kanale # Ważne mogą pisać tylko Zarząd i Admin';
+                placeholderText = 'Na # Ważne piszą tylko Zarząd i Admin';
             } else if (role === 'mdp' && activeChatChannel !== 'mdp') {
                 canWrite = false;
-                placeholderText = 'Konto MDP może pisać tylko na kanale # MDP';
+                placeholderText = 'Konto MDP pisze tylko na # MDP';
             } else if (role === 'mdp' && activeChatChannel === 'mdp') {
-                placeholderText = 'Napisz na kanale # MDP (bez linków i wulgaryzmów)...';
+                placeholderText = 'Napisz na # MDP (bez linków i wulgaryzmów)...';
             }
 
             if (input) {
@@ -2697,7 +2778,7 @@
             const items = chatMessages.filter(m => m.channel === activeChatChannel);
             if (items.length === 0) {
                 msgBox.innerHTML = `
-                    <div class="h-full flex items-center justify-center text-xs sm:text-sm text-zinc-400 py-8">
+                    <div class="h-full flex items-center justify-center text-xs sm:text-sm text-zinc-400 py-8 text-center">
                         <span class="bg-[#141416] px-4 py-2 rounded-xl border border-zinc-800">Brak wiadomości na tym kanale. Napisz pierwszą wiadomość!</span>
                     </div>
                 `;
@@ -2709,8 +2790,11 @@
                 const author = users.find(u => u.id === m.authorId) || { name: 'Druh', functionLabel: 'Druh' };
                 const isMine = currentUser && m.authorId === currentUser.id;
                 const canDelete = canMan || isMine;
+                const pinBtn = canMan
+                    ? `<button type="button" onclick="pinChatMessage(${m.id})" title="Przypnij" class="text-[11px] text-amber-300 hover:text-amber-200 font-semibold px-1 py-0.5">Przypnij</button>`
+                    : '';
                 const delBtn = canDelete
-                    ? `<button type="button" onclick="deleteChatMessage(${m.id})" title="Usuń" class="text-[10px] text-red-400 hover:text-red-300 font-semibold ml-1.5">Usuń</button>`
+                    ? `<button type="button" onclick="deleteChatMessage(${m.id})" title="Usuń" class="text-[11px] text-red-400 hover:text-red-300 font-semibold px-1 py-0.5">Usuń</button>`
                     : '';
 
                 if (m.kind === 'poll') {
@@ -2720,13 +2804,13 @@
                         const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
                         const votedByMe = currentUser && (opt.votes || []).includes(currentUser.id);
                         return `
-                            <button type="button" onclick="voteInChatPoll(${m.id}, '${opt.id}')" class="w-full text-left rounded-lg border p-2 transition ${
+                            <button type="button" onclick="voteInChatPoll(${m.id}, '${opt.id}')" class="w-full min-h-[42px] text-left rounded-lg border p-2.5 transition ${
                                 votedByMe
                                     ? 'border-[#d92638] bg-[#d92638]/20'
                                     : 'border-white/10 bg-black/20 hover:bg-black/30'
                             }">
                                 <div class="flex items-center justify-between text-xs font-semibold gap-2">
-                                    <span class="text-zinc-100">${votedByMe ? '✓ ' : ''}${escapeChatHtml(opt.label)}</span>
+                                    <span class="text-zinc-100 break-words">${votedByMe ? '✓ ' : ''}${escapeChatHtml(opt.label)}</span>
                                     <span class="text-zinc-300 shrink-0">${count} (${pct}%)</span>
                                 </div>
                                 <div class="mt-1.5 h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
@@ -2740,20 +2824,21 @@
                     return `
                         <div class="chat-msg-row ${openReactionPickerMsgId === m.id ? 'picker-open' : ''} flex items-center gap-1.5 ${isMine ? 'justify-end' : 'justify-start'} ${hasReactions ? 'mb-3' : ''}">
                             ${isMine ? renderReactionTriggerBtn(m.id) : ''}
-                            <div ondblclick="handleMessageDoubleTap(event, ${m.id})" onclick="handleMessageDoubleTap(event, ${m.id})" class="relative rounded-2xl px-3.5 py-2.5 max-w-[84%] sm:max-w-md w-full space-y-2 shadow-sm select-text ${isMine ? 'osp-bubble-mine' : 'osp-bubble-other'}">
+                            <div ondblclick="handleMessageDoubleTap(event, ${m.id})" onclick="handleMessageDoubleTap(event, ${m.id})" class="relative rounded-2xl px-3.5 py-2.5 max-w-[86%] sm:max-w-md w-full space-y-2 shadow-sm select-text ${isMine ? 'osp-bubble-mine' : 'osp-bubble-other'}">
                                 ${renderFloatingReactionPicker(m.id, isMine)}
                                 <div class="flex items-center justify-between gap-2 text-[11px]">
-                                    <span class="font-bold text-[#e04856]">${isMine ? 'Ty' : escapeChatHtml(author.name)}</span>
-                                    <div class="flex items-center">
-                                        <span class="text-[10px] uppercase tracking-wider font-semibold text-zinc-400">Ankieta</span>
+                                    <span class="font-bold ${isMine ? 'text-white' : 'text-[#e04856]'} truncate">${isMine ? 'Ty' : escapeChatHtml(author.name)}</span>
+                                    <div class="flex items-center shrink-0">
+                                        <span class="text-[10px] uppercase tracking-wider font-semibold ${isMine ? 'text-white/80' : 'text-zinc-400'}">Ankieta</span>
+                                        ${pinBtn}
                                         ${delBtn}
                                     </div>
                                 </div>
-                                <div class="text-xs sm:text-sm font-semibold text-zinc-100">${escapeChatHtml(m.question)}</div>
+                                <div class="text-xs sm:text-sm font-semibold text-zinc-100 break-words">${escapeChatHtml(m.question)}</div>
                                 <div class="space-y-1.5">${optsHtml}</div>
-                                <div class="flex items-center justify-between text-[10px] text-zinc-400 pt-0.5">
+                                <div class="flex items-center justify-between text-[10px] ${isMine ? 'text-white/80' : 'text-zinc-400'} pt-0.5">
                                     <span>Głosy: ${totalVotes}</span>
-                                    <span>${m.time} ${isMine ? '<span class="text-[#e04856] font-bold">✓✓</span>' : ''}</span>
+                                    <span>${m.time} ${isMine ? '<span class="font-bold">✓✓</span>' : ''}</span>
                                 </div>
                                 ${renderReactionBadges(m, isMine)}
                             </div>
@@ -2784,14 +2869,15 @@
                 return `
                     <div class="chat-msg-row ${openReactionPickerMsgId === m.id ? 'picker-open' : ''} flex items-center gap-1.5 ${isMine ? 'justify-end' : 'justify-start'} ${hasReactions ? 'mb-3' : ''}">
                         ${isMine ? renderReactionTriggerBtn(m.id) : ''}
-                        <div ondblclick="handleMessageDoubleTap(event, ${m.id})" onclick="handleMessageDoubleTap(event, ${m.id})" class="relative rounded-2xl px-3.5 py-2 max-w-[82%] sm:max-w-lg space-y-0.5 shadow-sm ${isMine ? 'osp-bubble-mine' : 'osp-bubble-other'}">
+                        <div ondblclick="handleMessageDoubleTap(event, ${m.id})" onclick="handleMessageDoubleTap(event, ${m.id})" class="relative rounded-2xl px-3.5 py-2 max-w-[84%] sm:max-w-lg space-y-0.5 shadow-sm ${isMine ? 'osp-bubble-mine' : 'osp-bubble-other'}">
                             ${renderFloatingReactionPicker(m.id, isMine)}
                             ${!isMine ? `<div class="text-[11px] font-bold text-[#e04856]">${escapeChatHtml(author.name)} <span class="font-normal text-zinc-400">• ${escapeChatHtml(author.functionLabel || 'Druh')}</span></div>` : ''}
                             ${m.text ? `<div class="text-xs sm:text-sm leading-relaxed break-words">${formatChatTextWithMentions(m.text)}</div>` : ''}
                             ${attachmentMarkup}
-                            <div class="flex items-center justify-end gap-1 text-[10px] text-zinc-400 pt-0.5">
+                            <div class="flex items-center justify-end gap-1 text-[10px] ${isMine ? 'text-white/80' : 'text-zinc-400'} pt-0.5">
                                 <span>${m.time}</span>
-                                ${isMine ? '<span class="text-[#e04856] font-bold" title="Przeczytano">✓✓</span>' : ''}
+                                ${isMine ? '<span class="font-bold" title="Przeczytano">✓✓</span>' : ''}
+                                ${pinBtn}
                                 ${delBtn}
                             </div>
                             ${renderReactionBadges(m, isMine)}
@@ -3107,8 +3193,8 @@
             document.querySelectorAll('.roster-chip').forEach(btn => {
                 const active = btn.dataset.rfilter === filter;
                 btn.className = active
-                    ? 'roster-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-[#d92638] text-white transition whitespace-nowrap'
-                    : 'roster-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-[#1f1f24] text-zinc-300 hover:bg-zinc-800 transition whitespace-nowrap';
+                    ? 'roster-chip min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#d92638] text-white transition whitespace-nowrap shrink-0'
+                    : 'roster-chip min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1f1f24] text-zinc-300 hover:bg-zinc-800 transition whitespace-nowrap shrink-0';
             });
             renderRoster();
         }
@@ -3152,16 +3238,16 @@
                     resetPanel.innerHTML = `
                         <div class="flex items-center justify-between gap-2 flex-wrap">
                             <div class="text-xs sm:text-sm font-bold text-amber-300">Prośby o reset hasła (${resetRequests.length})</div>
-                            <button type="button" onclick="resetAllRequestedPasswords()" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-amber-500 hover:bg-amber-400 text-zinc-950 transition">Odblokuj wszystkie</button>
+                            <button type="button" onclick="resetAllRequestedPasswords()" class="min-h-[36px] px-3 py-1.5 rounded-xl text-[11px] font-bold bg-amber-500 hover:bg-amber-400 text-zinc-950 transition">Odblokuj wszystkie</button>
                         </div>
                         <div class="space-y-1.5">
                             ${resetRequests.map(u => `
                                 <div class="flex items-center justify-between gap-2 bg-[#141416] border border-amber-500/30 rounded-xl px-3 py-2">
                                     <div class="min-w-0">
-                                        <div class="text-xs font-bold text-white truncate">${u.name}</div>
-                                        <div class="text-[11px] text-zinc-400 truncate">${u.functionLabel || 'Druh'}</div>
+                                        <div class="text-xs font-bold text-white truncate">${escapeChatHtml(u.name)}</div>
+                                        <div class="text-[11px] text-zinc-400 truncate">${escapeChatHtml(u.functionLabel || 'Druh')}</div>
                                     </div>
-                                    <button type="button" onclick="resetUserPassword('${u.id}')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-amber-500 hover:bg-amber-400 text-zinc-950 transition shrink-0">Resetuj</button>
+                                    <button type="button" onclick="resetUserPassword('${u.id}')" class="min-h-[36px] px-3 py-1.5 rounded-lg text-[11px] font-bold bg-amber-500 hover:bg-amber-400 text-zinc-950 transition shrink-0">Resetuj</button>
                                 </div>
                             `).join('')}
                         </div>
@@ -3181,36 +3267,36 @@
             list.innerHTML = filtered.map(u => `
                 <div class="bg-[#141416] border border-zinc-800/80 rounded-2xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                     <div class="flex items-center gap-2 min-w-0 flex-wrap">
-                        <span class="font-bold text-xs sm:text-sm text-white truncate">${u.name}</span>
+                        <span class="font-bold text-xs sm:text-sm text-white break-words">${escapeChatHtml(u.name)}</span>
                         ${u.isJot ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#3b210b] text-[#f59e0b]">JOT</span>` : ''}
                         <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${roleBadgeStyle(u.role)}">${roleBadgeText(u.role)}</span>
                         ${u.isAdmin ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#361418] text-[#e04856]">ADMIN</span>` : ''}
                         ${u.mustSetPassword ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40">NOWE HASŁO</span>` : ''}
                         ${u.resetRequested ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">RESET HASŁA</span>` : ''}
                         ${canMan && u.role === 'zarzad' ? `
-                            <select onchange="updateUserFunction('${u.id}', this.value)" class="bg-[#1f1f24] border border-zinc-700 rounded-lg px-2 py-0.5 text-[11px] text-zinc-200 outline-none">
+                            <select onchange="updateUserFunction('${u.id}', this.value)" class="min-h-[34px] bg-[#1f1f24] border border-zinc-700 rounded-lg px-2 py-1 text-xs text-zinc-200 outline-none">
                                 ${ZARZAD_FUNCTIONS.map(fn => `<option value="${fn}" ${u.functionLabel === fn ? 'selected' : ''}>${fn}</option>`).join('')}
                             </select>
-                        ` : `<span class="text-xs text-zinc-400">${u.functionLabel || 'Druh'}</span>`}
+                        ` : `<span class="text-xs text-zinc-400">${escapeChatHtml(u.functionLabel || 'Druh')}</span>`}
                     </div>
 
                     ${canMan ? `
                         <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
-                            <button type="button" onclick="toggleUserJot('${u.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+                            <button type="button" onclick="toggleUserJot('${u.id}')" class="min-h-[36px] px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
                                 u.isJot ? 'bg-amber-500 text-zinc-950' : 'bg-[#1f1f24] text-zinc-300 hover:bg-zinc-800'
                             }">JOT</button>
-                            <button type="button" onclick="toggleUserAPlus('${u.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+                            <button type="button" onclick="toggleUserAPlus('${u.id}')" class="min-h-[36px] px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
                                 u.hasAPlus ? 'bg-emerald-500 text-zinc-950' : 'bg-[#1f1f24] text-zinc-300 hover:bg-zinc-800'
                             }">A+</button>
-                            ${!u.isAdmin ? `<button type="button" onclick="resetUserPassword('${u.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#1f1f24] hover:bg-amber-500/20 text-zinc-300 hover:text-amber-300 transition">Reset</button>` : ''}
-                            <select onchange="updateUserRole('${u.id}', this.value)" class="bg-[#1f1f24] border border-zinc-700 rounded-lg px-2 py-1 text-[11px] font-semibold text-zinc-200 outline-none">
+                            ${!u.isAdmin ? `<button type="button" onclick="resetUserPassword('${u.id}')" class="min-h-[36px] px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#1f1f24] hover:bg-amber-500/20 text-zinc-300 hover:text-amber-300 transition">Reset</button>` : ''}
+                            <select onchange="updateUserRole('${u.id}', this.value)" class="min-h-[36px] bg-[#1f1f24] border border-zinc-700 rounded-lg px-2 py-1 text-xs font-semibold text-zinc-200 outline-none">
                                 <option value="druh" ${u.role === 'druh' ? 'selected' : ''}>DRUH</option>
                                 <option value="mdp" ${u.role === 'mdp' ? 'selected' : ''}>MDP</option>
                                 <option value="zarzad" ${u.role === 'zarzad' ? 'selected' : ''}>ZARZĄD</option>
                             </select>
                             ${!u.isAdmin ? `
-                                <button type="button" onclick="deleteMember('${u.id}')" title="Usuń osobę" class="p-1.5 rounded-lg bg-[#1f1f24] hover:bg-[#361418] text-zinc-400 hover:text-[#e04856] transition">
-                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <button type="button" onclick="deleteMember('${u.id}')" title="Usuń osobę" aria-label="Usuń osobę" class="w-9 h-9 flex items-center justify-center rounded-lg bg-[#1f1f24] hover:bg-[#361418] text-zinc-400 hover:text-[#e04856] transition">
+                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                     </svg>
                                 </button>
@@ -3315,10 +3401,22 @@
                     const rememberedUser = users.find(u => u.id === savedAuthState.lastUserId);
                     if (rememberedUser && !rememberedUser.mustSetPassword) {
                         enterAppAsUser(rememberedUser);
+                        setInterval(() => {
+                            if (currentUser && activeTab === 'events') {
+                                renderEvents();
+                            }
+                            updateEventsNotificationBadge();
+                        }, 60000);
                         return;
                     }
                 }
                 updateLoginModeUI();
+                setInterval(() => {
+                    if (currentUser && activeTab === 'events') {
+                        renderEvents();
+                    }
+                    updateEventsNotificationBadge();
+                }, 60000);
             } catch (err) {
                 showToast('Błąd inicjalizacji widoku.');
             }
@@ -3332,13 +3430,13 @@
                 <div id="lightbox-filename" class="text-sm font-bold text-white truncate">Zdjęcie</div>
                 <div id="lightbox-meta" class="text-[11px] text-zinc-400">Oryginalna jakość</div>
             </div>
-            <button type="button" onclick="closeImageLightbox()" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold shrink-0">Zamknij ✕</button>
+            <button type="button" onclick="closeImageLightbox()" class="min-h-[42px] px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold shrink-0">Zamknij ✕</button>
         </div>
         <div onclick="event.stopPropagation()" class="flex-1 min-h-0 flex items-center justify-center py-3 overflow-auto">
             <img id="lightbox-img" src="" alt="Podgląd zdjęcia" class="max-h-full max-w-full object-contain rounded-xl">
         </div>
         <div onclick="event.stopPropagation()" class="flex items-center justify-center">
-            <a id="lightbox-download" href="#" download="zdjecie.jpg" class="w-full max-w-sm inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl bg-[#d92638] hover:bg-[#e53143] active:scale-[0.98] text-white text-sm font-bold shadow-xl transition">
+            <a id="lightbox-download" href="#" download="zdjecie.jpg" class="w-full max-w-sm min-h-[48px] inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl bg-[#d92638] hover:bg-[#e53143] active:scale-[0.98] text-white text-sm font-bold shadow-xl transition">
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                 </svg>
