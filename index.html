@@ -362,6 +362,7 @@
                                 </div>
                             </div>
                         </div>
+                    </div>
                     <div id="roster-reset-requests-panel" class="hidden shrink-0 bg-amber-500/10 border border-amber-500/40 rounded-2xl p-3.5 sm:p-4 space-y-2.5"></div>
 
                     <div id="roster-list" class="flex-1 min-h-0 overflow-y-auto no-scrollbar pb-4 space-y-1.5"></div>
@@ -2224,6 +2225,348 @@
             closeModal('new-member-modal');
             renderRoster();
             renderLoginAccounts();
+        }
+
+        function ensureVehicleLayout(vehicle) {
+            if (!vehicle || !Array.isArray(vehicle.compartments)) return;
+            vehicle.compartments.forEach(c => {
+                if (!Array.isArray(c.equipment)) c.equipment = [];
+            });
+        }
+
+        function enterAppAsUser(user) {
+            currentUser = user;
+            previewAsDruh = false;
+            document.getElementById('login-screen')?.classList.add('hidden');
+            document.getElementById('app-screen')?.classList.remove('hidden');
+            refreshAppUI();
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            previewAsDruh = false;
+            document.body.classList.remove('a-plus-mode');
+            document.getElementById('app-screen')?.classList.add('hidden');
+            document.getElementById('login-screen')?.classList.remove('hidden');
+            updateLoginModeUI();
+        }
+
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            const picker = document.getElementById('login-account-picker');
+            const isPickerVisible = picker && !picker.classList.contains('hidden');
+            const fullNameInput = document.getElementById('login-fullname');
+            const passInput = document.getElementById('login-password');
+            const saveCb = document.getElementById('login-save-pass');
+            const rememberCb = document.getElementById('login-remember-me');
+            const err = document.getElementById('login-error');
+
+            const password = (passInput?.value || '').trim();
+            if (err) {
+                err.classList.add('hidden');
+                err.textContent = '';
+            }
+
+            if (password.length < 4) {
+                if (err) {
+                    err.textContent = 'Hasło musi mieć co najmniej 4 znaki.';
+                    err.classList.remove('hidden');
+                }
+                return;
+            }
+
+            let targetUser = null;
+
+            if (isPickerVisible) {
+                const name = (fullNameInput?.value || '').trim();
+                if (!name) {
+                    if (err) {
+                        err.textContent = 'Wpisz swoje imię i nazwisko.';
+                        err.classList.remove('hidden');
+                    }
+                    return;
+                }
+
+                targetUser = users.find(u => u.name.toLowerCase() === name.toLowerCase()) || null;
+
+                if (!targetUser) {
+                    targetUser = {
+                        id: 'u-' + Date.now(),
+                        name,
+                        functionLabel: 'Druh',
+                        role: 'druh',
+                        isAdmin: false,
+                        isJot: false,
+                        hasAPlus: false,
+                        passwordHash: password,
+                        mustSetPassword: false,
+                        resetRequested: false
+                    };
+                    users.push(targetUser);
+                } else if (targetUser.mustSetPassword) {
+                    targetUser.passwordHash = password;
+                    targetUser.mustSetPassword = false;
+                    targetUser.resetRequested = false;
+                    showToast('Ustawiono nowe hasło.');
+                } else if (targetUser.passwordHash !== password) {
+                    if (err) {
+                        err.textContent = 'Niepoprawne hasło. Sprawdź wpisane dane lub skorzystaj z opcji „Nie pamiętam hasła”.';
+                        err.classList.remove('hidden');
+                    }
+                    return;
+                }
+            } else {
+                targetUser = users.find(u => u.id === selectedLoginUserId) || null;
+                if (!targetUser) {
+                    showAccountPicker();
+                    return;
+                }
+                if (targetUser.mustSetPassword) {
+                    targetUser.passwordHash = password;
+                    targetUser.mustSetPassword = false;
+                    targetUser.resetRequested = false;
+                    showToast('Ustawiono nowe hasło.');
+                } else if (targetUser.passwordHash !== password) {
+                    if (err) {
+                        err.textContent = 'Niepoprawne hasło. Sprawdź wpisane dane lub skorzystaj z opcji „Nie pamiętam hasła”.';
+                        err.classList.remove('hidden');
+                    }
+                    return;
+                }
+            }
+
+            savedAuthState = {
+                lastUserId: targetUser.id,
+                savedPassword: saveCb?.checked ? password : '',
+                rememberMe: Boolean(rememberCb?.checked)
+            };
+
+            enterAppAsUser(targetUser);
+        }
+
+        function openForgotPasswordModal() {
+            const feedback = document.getElementById('forgot-feedback');
+            const input = document.getElementById('forgot-fullname');
+            if (feedback) {
+                feedback.classList.add('hidden');
+                feedback.textContent = '';
+            }
+            if (input) {
+                const pickerVisible = !document.getElementById('login-account-picker')?.classList.contains('hidden');
+                if (pickerVisible) {
+                    input.value = (document.getElementById('login-fullname')?.value || '').trim();
+                } else {
+                    const last = users.find(u => u.id === selectedLoginUserId);
+                    input.value = last ? last.name : '';
+                }
+            }
+            openModal('forgot-password-modal');
+        }
+
+        function submitForgotPasswordRequest() {
+            const name = (document.getElementById('forgot-fullname')?.value || '').trim();
+            const feedback = document.getElementById('forgot-feedback');
+            if (!feedback) return;
+
+            if (!name) {
+                feedback.textContent = 'Wpisz swoje imię i nazwisko.';
+                feedback.className = 'text-xs font-medium pt-0.5 text-[#ff6b78]';
+                feedback.classList.remove('hidden');
+                return;
+            }
+
+            const user = users.find(u => u.name.toLowerCase() === name.toLowerCase());
+            if (!user) {
+                feedback.textContent = 'Nie znaleziono konta o takim imieniu i nazwisku.';
+                feedback.className = 'text-xs font-medium pt-0.5 text-[#ff6b78]';
+                feedback.classList.remove('hidden');
+                return;
+            }
+            if (user.isAdmin) {
+                feedback.textContent = 'Konto Admina nie wymaga zgłoszenia resetu.';
+                feedback.className = 'text-xs font-medium pt-0.5 text-amber-300';
+                feedback.classList.remove('hidden');
+                return;
+            }
+
+            user.resetRequested = true;
+            feedback.textContent = `Wysłano prośbę o reset hasła dla ${user.name}. Admin odblokuje ustawienie nowego hasła w panelu Kadra.`;
+            feedback.className = 'text-xs font-medium pt-0.5 text-emerald-400';
+            feedback.classList.remove('hidden');
+            updateResetRequestsIndicators();
+            sendSystemNotification('OSP Sokołowice — Reset hasła', `${user.name} prosi o reset hasła.`, 'roster');
+        }
+
+        function setRosterFilter(filter) {
+            rosterFilter = filter;
+            document.querySelectorAll('.roster-chip').forEach(btn => {
+                const active = btn.dataset.rfilter === filter;
+                btn.className = active
+                    ? 'roster-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-[#d92638] text-white transition whitespace-nowrap'
+                    : 'roster-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-[#1f1f24] text-zinc-300 hover:bg-zinc-800 transition whitespace-nowrap';
+            });
+            renderRoster();
+        }
+
+        function getFilteredRosterUsers() {
+            const query = (document.getElementById('roster-search')?.value || '').trim().toLowerCase();
+            return users.filter(u => {
+                const matchesChip =
+                    rosterFilter === 'all' ||
+                    (rosterFilter === 'druh' && u.role === 'druh') ||
+                    (rosterFilter === 'jot' && u.isJot) ||
+                    (rosterFilter === 'mdp' && u.role === 'mdp') ||
+                    (rosterFilter === 'zarzad' && u.role === 'zarzad');
+                const matchesSearch =
+                    !query ||
+                    u.name.toLowerCase().includes(query) ||
+                    (u.functionLabel || '').toLowerCase().includes(query) ||
+                    (u.role || '').toLowerCase().includes(query);
+                return matchesChip && matchesSearch;
+            });
+        }
+
+        function renderRoster() {
+            const list = document.getElementById('roster-list');
+            const bulkBar = document.getElementById('roster-bulk-bar');
+            const resetPanel = document.getElementById('roster-reset-requests-panel');
+            if (!list) return;
+
+            const canMan = canManageApp();
+            if (bulkBar) {
+                bulkBar.classList.toggle('hidden', !canMan);
+                bulkBar.classList.toggle('flex', canMan);
+            }
+
+            updateResetRequestsIndicators();
+
+            const resetRequests = users.filter(u => u.resetRequested && !u.isAdmin);
+            if (resetPanel) {
+                if (canMan && resetRequests.length > 0) {
+                    resetPanel.classList.remove('hidden');
+                    resetPanel.innerHTML = `
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <div class="text-xs sm:text-sm font-bold text-amber-300">Prośby o reset hasła (${resetRequests.length})</div>
+                            <button type="button" onclick="resetAllRequestedPasswords()" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-amber-500 hover:bg-amber-400 text-zinc-950 transition">Odblokuj wszystkie</button>
+                        </div>
+                        <div class="space-y-1.5">
+                            ${resetRequests.map(u => `
+                                <div class="flex items-center justify-between gap-2 bg-[#141416] border border-amber-500/30 rounded-xl px-3 py-2">
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-bold text-white truncate">${u.name}</div>
+                                        <div class="text-[11px] text-zinc-400 truncate">${u.functionLabel || 'Druh'}</div>
+                                    </div>
+                                    <button type="button" onclick="resetUserPassword('${u.id}')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-amber-500 hover:bg-amber-400 text-zinc-950 transition shrink-0">Resetuj</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                } else {
+                    resetPanel.classList.add('hidden');
+                    resetPanel.innerHTML = '';
+                }
+            }
+
+            const filtered = getFilteredRosterUsers();
+            if (filtered.length === 0) {
+                list.innerHTML = `<div class="text-xs text-zinc-400 text-center py-6 bg-[#141416] rounded-2xl border border-zinc-800/80">Brak osób spełniających kryteria.</div>`;
+                return;
+            }
+
+            list.innerHTML = filtered.map(u => `
+                <div class="bg-[#141416] border border-zinc-800/80 rounded-2xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div class="flex items-center gap-2 min-w-0 flex-wrap">
+                        <span class="font-bold text-xs sm:text-sm text-white truncate">${u.name}</span>
+                        ${u.isJot ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#3b210b] text-[#f59e0b]">JOT</span>` : ''}
+                        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${roleBadgeStyle(u.role)}">${roleBadgeText(u.role)}</span>
+                        ${u.isAdmin ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#361418] text-[#e04856]">ADMIN</span>` : ''}
+                        ${u.mustSetPassword ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40">NOWE HASŁO</span>` : ''}
+                        ${u.resetRequested ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">RESET HASŁA</span>` : ''}
+                        ${canMan && u.role === 'zarzad' ? `
+                            <select onchange="updateUserFunction('${u.id}', this.value)" class="bg-[#1f1f24] border border-zinc-700 rounded-lg px-2 py-0.5 text-[11px] text-zinc-200 outline-none">
+                                ${ZARZAD_FUNCTIONS.map(fn => `<option value="${fn}" ${u.functionLabel === fn ? 'selected' : ''}>${fn}</option>`).join('')}
+                            </select>
+                        ` : `<span class="text-xs text-zinc-400">${u.functionLabel || 'Druh'}</span>`}
+                    </div>
+
+                    ${canMan ? `
+                        <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+                            <button type="button" onclick="toggleUserJot('${u.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+                                u.isJot ? 'bg-amber-500 text-zinc-950' : 'bg-[#1f1f24] text-zinc-300 hover:bg-zinc-800'
+                            }">JOT</button>
+                            <button type="button" onclick="toggleUserAPlus('${u.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+                                u.hasAPlus ? 'bg-emerald-500 text-zinc-950' : 'bg-[#1f1f24] text-zinc-300 hover:bg-zinc-800'
+                            }">A+</button>
+                            ${!u.isAdmin ? `<button type="button" onclick="resetUserPassword('${u.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#1f1f24] hover:bg-amber-500/20 text-zinc-300 hover:text-amber-300 transition">Reset</button>` : ''}
+                            <select onchange="updateUserRole('${u.id}', this.value)" class="bg-[#1f1f24] border border-zinc-700 rounded-lg px-2 py-1 text-[11px] font-semibold text-zinc-200 outline-none">
+                                <option value="druh" ${u.role === 'druh' ? 'selected' : ''}>DRUH</option>
+                                <option value="mdp" ${u.role === 'mdp' ? 'selected' : ''}>MDP</option>
+                                <option value="zarzad" ${u.role === 'zarzad' ? 'selected' : ''}>ZARZĄD</option>
+                            </select>
+                            ${!u.isAdmin ? `
+                                <button type="button" onclick="deleteMember('${u.id}')" title="Usuń osobę" class="p-1.5 rounded-lg bg-[#1f1f24] hover:bg-[#361418] text-zinc-400 hover:text-[#e04856] transition">
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            ` : ''}
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function bulkSetJot(enable) {
+            if (!canManageApp()) return;
+            const filtered = getFilteredRosterUsers();
+            filtered.forEach(u => { u.isJot = enable; });
+            renderRoster();
+            showToast(enable ? 'Nadano JOT widocznym osobom.' : 'Zdjęto JOT widocznym osobom.');
+        }
+
+        function toggleUserJot(id) {
+            if (!canManageApp()) return;
+            const u = users.find(x => x.id === id);
+            if (!u) return;
+            u.isJot = !u.isJot;
+            renderRoster();
+        }
+
+        function toggleUserAPlus(id) {
+            if (!canManageApp()) return;
+            const u = users.find(x => x.id === id);
+            if (!u) return;
+            u.hasAPlus = !u.hasAPlus;
+            if (currentUser && currentUser.id === u.id) {
+                syncAccessibilityMode();
+            }
+            renderRoster();
+        }
+
+        function updateUserRole(id, newRole) {
+            if (!canManageApp()) return;
+            const u = users.find(x => x.id === id);
+            if (!u) return;
+            u.role = newRole;
+            u.functionLabel = defaultFunctionForRole(newRole, u.functionLabel);
+            renderRoster();
+        }
+
+        function updateUserFunction(id, newFunc) {
+            if (!canManageApp()) return;
+            const u = users.find(x => x.id === id);
+            if (!u) return;
+            u.functionLabel = newFunc;
+            renderRoster();
+        }
+
+        function deleteMember(id) {
+            if (!canManageApp()) return;
+            const idx = users.findIndex(x => x.id === id);
+            if (idx === -1 || users[idx].isAdmin) return;
+            users.splice(idx, 1);
+            renderRoster();
+            showToast('Usunięto osobę z kadry.');
         }
 
         window.addEventListener('DOMContentLoaded', () => {
